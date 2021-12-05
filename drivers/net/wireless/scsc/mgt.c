@@ -546,10 +546,12 @@ mac_default:
 
 static void write_wifi_version_info_file(struct slsi_dev *sdev)
 {
+#ifdef CONFIG_SCSC_WLBTD
 #if defined(SCSC_SEP_VERSION) && (SCSC_SEP_VERSION >= 9)
 	char *filepath = "/data/vendor/conn/.wifiver.info";
 #else
 	char *filepath = "/data/misc/conn/.wifiver.info";
+#endif
 #endif
 	char buf[256];
 	char build_id_fw[128];
