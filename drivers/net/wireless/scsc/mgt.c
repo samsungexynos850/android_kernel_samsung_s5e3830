@@ -552,7 +552,6 @@ static void write_wifi_version_info_file(struct slsi_dev *sdev)
 #else
 	char *filepath = "/data/misc/conn/.wifiver.info";
 #endif
-#endif
 	char buf[256];
 	char build_id_fw[128];
 	char build_id_drv[64];
@@ -592,14 +591,13 @@ static void write_wifi_version_info_file(struct slsi_dev *sdev)
  * location.
  */
 #ifdef SCSC_SEP_VERSION
-#ifdef CONFIG_SCSC_WLBTD
 	wlbtd_write_file(filepath, buf);
-#endif
 
 	SLSI_INFO(sdev, "Succeed to write firmware/host information to .wifiver.info\n");
 #else
 	SLSI_UNUSED_PARAMETER(filepath);
 #endif
+#endif /* CONFIG_SCSC_WLBTD */
 }
 
 static void write_m_test_chip_version_file(struct slsi_dev *sdev)
@@ -735,7 +733,7 @@ int slsi_start(struct slsi_dev *sdev, struct net_device *dev)
 	int  err = 0, r, reg_err = 0, stop_err;
 	int i;
 	char alpha2[3];
-#ifdef CONFIG_SCSC_WLAN_AP_INFO_FILE
+#if defined(CONFIG_SCSC_WLAN_AP_INFO_FILE) && defined(CONFIG_SCSC_WLBTD)
 	u32 offset = 0;
 	__maybe_unused struct file *fp = NULL;
 #if defined(SCSC_SEP_VERSION) && SCSC_SEP_VERSION >= 9
@@ -921,7 +919,7 @@ int slsi_start(struct slsi_dev *sdev, struct net_device *dev)
 		/* write .cid.info */
 		write_m_test_chip_version_file(sdev);
 
-#ifdef CONFIG_SCSC_WLAN_AP_INFO_FILE
+#if defined(CONFIG_SCSC_WLAN_AP_INFO_FILE) && defined(CONFIG_SCSC_WLBTD)
 		/* writing .softap.info in /data/vendor/conn */
 		offset = snprintf(buf + offset, sizeof(buf), "#softap.info\n");
 		offset += snprintf(buf + offset, sizeof(buf), "DualBandConcurrency=%s\n", sdev->dualband_concurrency ? "yes" : "no");
@@ -933,9 +931,7 @@ int slsi_start(struct slsi_dev *sdev, struct net_device *dev)
 		offset += snprintf(buf + offset, sizeof(buf), "HalFn_setCountryCodeHal=yes\n");
 		offset += snprintf(buf + offset, sizeof(buf), "HalFn_getValidChannels=yes\n");
 /* If WLBTD is being used which we will be doing for 5.4 kernel project we will use daemon for writing file */
-#ifdef CONFIG_SCSC_WLBTD
 		wlbtd_write_file(filepath, buf);
-#endif
 		SLSI_DBG2(sdev, SLSI_INIT_DEINIT, "Succeed to write softap information to .softap.info\n");
 #endif
 	} else {
