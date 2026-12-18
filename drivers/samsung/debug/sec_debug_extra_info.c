@@ -15,6 +15,7 @@
 #include <linux/sched.h>
 #include <linux/proc_fs.h>
 #include <linux/seq_file.h>
+#include <linux/slab.h>
 #include <linux/sched/clock.h>
 #include <linux/sec_debug.h>
 #include <asm/stacktrace.h>
@@ -1038,7 +1039,7 @@ void secdbg_exin_set_hardlockup_freq(const char *domain, struct freq_log *freq)
 	void *p;
 	char *v;
 	char tmp[MAX_ITEM_VAL_LEN] = {0, };
-	char freq_string[MAX_ITEM_VAL_LEN] = {0, };
+	char freq_string[SZ_64] = {0, };
 	int offset = 0;
 
 	p = get_item("HLFREQ");
@@ -1056,7 +1057,7 @@ void secdbg_exin_set_hardlockup_freq(const char *domain, struct freq_log *freq)
 
 	v = get_item_val(p);
 
-	offset = snprintf(freq_string, MAX_ITEM_VAL_LEN, "%s:%d>%d%c ",
+	offset = snprintf(freq_string, sizeof(freq_string), "%s:%d>%d%c ",
 		domain, freq->old_freq / 1000, freq->target_freq / 1000, (freq->en == 1) ? '+' : '-');
 
 	snprintf(tmp, MAX_ITEM_VAL_LEN, "%s %s", v, freq_string);
@@ -1072,13 +1073,13 @@ void secdbg_exin_set_hardlockup_ehld(unsigned int hl_info, unsigned int cpu)
 	int i;
 	int offset = 0;
 	char tmp[MAX_ITEM_VAL_LEN] = {0, };
-	char tmp_per_cpu[MAX_ITEM_VAL_LEN] = {0, };
+	char tmp_per_cpu[MAX_ETYPES + 1] = {0, };
 
 	for (i = 0; i < MAX_ETYPES; i++) {
 		if ((hl_info & (1 << i)) != 0)
-			offset += scnprintf(tmp_per_cpu + offset, MAX_ITEM_VAL_LEN - offset, "1");
+			offset += scnprintf(tmp_per_cpu + offset, sizeof(tmp_per_cpu) - offset, "1");
 		else
-			offset += scnprintf(tmp_per_cpu + offset, MAX_ITEM_VAL_LEN - offset, "0");
+			offset += scnprintf(tmp_per_cpu + offset, sizeof(tmp_per_cpu) - offset, "0");
 	}
 
 	snprintf(tmp, MAX_ITEM_VAL_LEN, "%s_%s", get_item_val("HLEHLD"), tmp_per_cpu);
@@ -1089,10 +1090,16 @@ EXPORT_SYMBOL(secdbg_exin_set_hardlockup_ehld);
 
 static int set_debug_reset_extra_info_proc_show(struct seq_file *m, void *v)
 {
-	char buf[ETR_A_PROC_SIZE];
+	char *buf;
+
+	buf = kmalloc(ETR_A_PROC_SIZE, GFP_KERNEL);
+	if (!buf)
+		return -ENOMEM;
 
 	secdbg_exin_get_extra_info_A(buf);
 	seq_printf(m, "%s", buf);
+
+	kfree(buf);
 
 	return 0;
 }
