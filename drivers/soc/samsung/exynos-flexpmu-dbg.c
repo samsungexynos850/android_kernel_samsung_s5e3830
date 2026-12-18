@@ -123,7 +123,7 @@ enum data_id {
 };
 
 struct flexpmu_dbg_print_arg {
-	char prefix[BUF_LINE_SIZE];
+	const char *prefix;
 	int print_type;
 };
 
@@ -483,11 +483,18 @@ static ssize_t exynos_flexpmu_dbg_read(struct file *file, char __user *user_buf,
 {
 	struct dbgfs_info *d2f = file->private_data;
 	ssize_t ret;
-	char buf[BUF_SIZE] = {0,};
+	char *buf;
+
+	buf = kzalloc(BUF_SIZE, GFP_KERNEL);
+	if (!buf)
+		return -ENOMEM;
 
 	ret = flexpmu_debugfs_read_fptr[d2f->fid](d2f->fid, buf);
+	ret = simple_read_from_buffer(user_buf, count, ppos, buf, ret);
 
-	return simple_read_from_buffer(user_buf, count, ppos, buf, ret);
+	kfree(buf);
+
+	return ret;
 }
 
 static ssize_t exynos_flexpmu_dbg_write(struct file *file, const char __user *user_buf,
