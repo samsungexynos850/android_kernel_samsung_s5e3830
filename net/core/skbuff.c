@@ -3821,6 +3821,7 @@ struct sk_buff *skb_segment_list(struct sk_buff *skb,
 		if (skb_needs_linearize(nskb, features) &&
 		    __skb_linearize(nskb))
 			goto err_linearize;
+
 	}
 
 	skb->truesize = skb->truesize - delta_truesize;
