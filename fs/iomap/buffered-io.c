@@ -17,6 +17,7 @@
 #include <linux/bio.h>
 #include <linux/sched/signal.h>
 #include <linux/migrate.h>
+#include <linux/cleancache.h>
 #include "trace.h"
 
 #include "../internal.h"
@@ -269,6 +270,15 @@ iomap_readpage_actor(struct inode *inode, loff_t pos, loff_t length, void *data,
 
 	if (iomap_block_needs_zeroing(inode, iomap, pos)) {
 		zero_user(page, poff, plen);
+		iomap_set_range_uptodate(page, poff, plen);
+		goto done;
+	}
+
+	if (iomap->type == IOMAP_MAPPED)
+		SetPageMappedToDisk(page);
+
+	if (cleancache_get_page(page) == 0) {
+		BUG_ON(iomap->type != IOMAP_MAPPED);
 		iomap_set_range_uptodate(page, poff, plen);
 		goto done;
 	}
