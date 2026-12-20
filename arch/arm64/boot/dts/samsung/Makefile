@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0
 
+dtbo-y += a13/a13_eur_open_w00_r00.dtbo
+dtbo-y += a13/a13_eur_open_w00_r06.dtbo
+
 dtbo-y += a14/a14_eur_open_w00_r00.dtbo
 dtbo-y += a14/a14_eur_open_w00_r01.dtbo
 dtbo-y += a14/a14_eur_open_w00_r02.dtbo
