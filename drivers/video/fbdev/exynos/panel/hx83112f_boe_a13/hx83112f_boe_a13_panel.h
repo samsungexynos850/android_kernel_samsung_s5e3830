@@ -878,11 +878,10 @@ struct common_panel_info hx83112f_boe_a13_default_panel_info = {
 	.i2c_data = &hx83112f_boe_a13_i2c_data,
 };
 
-static int __init hx83112f_boe_a13_panel_init(void)
+int __init hx83112f_boe_a13_panel_init(void)
 {
 	register_common_panel(&hx83112f_boe_a13_default_panel_info);
 
 	return 0;
 }
-arch_initcall(hx83112f_boe_a13_panel_init)
 #endif /* __HX83112F_A13_PANEL_H__ */

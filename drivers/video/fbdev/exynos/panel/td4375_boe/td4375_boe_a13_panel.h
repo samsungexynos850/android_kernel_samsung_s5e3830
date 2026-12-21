@@ -708,11 +708,10 @@ struct common_panel_info td4375_boe_a13_default_panel_info = {
 	.i2c_data = &td4375_boe_a13_i2c_data,
 };
 
-static int __init td4375_boe_a13_panel_init(void)
+int __init td4375_boe_a13_panel_init(void)
 {
 	register_common_panel(&td4375_boe_a13_default_panel_info);
 
 	return 0;
 }
-arch_initcall(td4375_boe_a13_panel_init)
 #endif /* __TD4375_A13_PANEL_H__ */
