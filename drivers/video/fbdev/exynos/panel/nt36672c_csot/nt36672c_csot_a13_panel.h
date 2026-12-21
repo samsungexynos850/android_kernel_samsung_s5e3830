@@ -2874,11 +2874,10 @@ struct common_panel_info nt36672c_csot_a13_default_panel_info = {
 	.i2c_data = &nt36672c_csot_a13_i2c_data,
 };
 
-static int __init nt36672c_csot_a13_panel_init(void)
+int __init nt36672c_csot_a13_panel_init(void)
 {
 	register_common_panel(&nt36672c_csot_a13_default_panel_info);
 
 	return 0;
 }
-arch_initcall(nt36672c_csot_a13_panel_init)
 #endif /* __NT36672C_A13_PANEL_H__ */
