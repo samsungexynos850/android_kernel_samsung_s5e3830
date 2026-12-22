@@ -15,6 +15,12 @@ dtbo-y += a14/a14_sea_open_w00_r02.dtbo
 dtbo-y += a14/a14_sea_open_w00_r03.dtbo
 dtbo-y += a14/a14_sea_open_w00_r04.dtbo
 
+dtbo-y += a21s/a21s_eur_open_w00_r00.dtbo
+dtbo-y += a21s/a21s_eur_open_w00_r01.dtbo
+dtbo-y += a21s/a21s_eur_open_w00_r02.dtbo
+dtbo-y += a21s/a21s_eur_open_w00_r03.dtbo
+dtbo-y += a21s/a21s_eur_open_w00_r06.dtbo
+
 targets += dtbs
 DTBO_LIST  := $(dtbo-y)
 always-y  := $(DTBO_LIST)
