@@ -233,3 +233,4 @@ obj-y += usb/typec/slsi/s2mu106/
 obj-y += vibrator/common/
 obj-y += vibrator/common/vib_info/
 obj-y += vibrator/dc/
+obj-y += vibrator/slsi/s2mu106/

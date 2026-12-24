@@ -287,4 +287,5 @@ source "drivers/usb/typec/slsi/s2mu106/Kconfig"
 source "drivers/vibrator/common/Kconfig"
 source "drivers/vibrator/common/vib_info/Kconfig"
 source "drivers/vibrator/dc/Kconfig"
+source "drivers/vibrator/slsi/s2mu106/Kconfig"
 endmenu
