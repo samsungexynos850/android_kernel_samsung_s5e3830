@@ -5,6 +5,14 @@
 	dtbo-hw_rev = <0x06>;
 	dtbo-hw_rev_end = <0x20>;
 
+	fragment@psci {
+		target-path = "/psci";
+
+		__overlay__ {
+			samsung,mpidr-no-thread;
+		};
+	};
+
 	fragment@smd {
 		target-path = "/";
 
