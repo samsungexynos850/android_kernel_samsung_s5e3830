@@ -542,6 +542,7 @@
 			#address-cells = <0x01>;
 			#size-cells = <0x00>;
 			status = "okay";
+			clock-frequency = <0x61a80>;
 			samsung,i2c-max-bus-freq = <0x61a80>;
 
 			usbpd-s2mu106@3C {
@@ -3655,14 +3656,12 @@
 		target = <0xffffffff>;
 
 		__overlay__ {
-			dr_mode = "otg";
+			status = "okay";
 			maximum-speed = "high-speed";
-			snps,quirk-frame-length-adjustment = <0x20>;
-			snps,u1u2_exitfail_quirk;
-			snps,ux_exit_in_px_quirk;
-			snps,elastic_buf_mode_quirk;
-			snps,dis-u2-freeclk-exists-quirk;
 			usb_audio_offloading = <0x00>;
+			xhci_l2_support = <0x00>;
+			xhci_use_uram_for_audio = <0x00>;
+			vdd33_usb-supply = <0x63>;
 		};
 	};
 
@@ -3671,9 +3670,9 @@
 
 		__overlay__ {
 			status = "okay";
-			usb3phy-isolation = <0x01>;
-			pinctrl-names = "default";
+			use_default_tune_val = <0x01>;
 			hs_tune_param = <0x2a>;
+			vdd33_usb-supply = <0x63>;
 		};
 	};
 
@@ -6394,6 +6393,12 @@
 
 		__overlay__ {
 			status = "okay";
+			lazy-vbus-up;
+
+			dwc3 {
+				dr_mode = "peripheral";
+				maximum-speed = "high-speed";
+			};
 		};
 	};
 
@@ -7299,10 +7304,18 @@
 			};
 		};
 
+		fragment@38 {
+
+			__overlay__ {
+				vdd33_usb-supply = <0x00>;
+			};
+		};
+
 		fragment@39 {
 
 			__overlay__ {
 				hs_tune_param = <0x00>;
+				vdd33_usb-supply = <0x00>;
 			};
 		};
 
