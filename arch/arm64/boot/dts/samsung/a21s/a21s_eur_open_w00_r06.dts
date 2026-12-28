@@ -6,7 +6,7 @@
 	dtbo-hw_rev_end = <0x20>;
 
 	fragment@smd {
-		target-path = [2f 00];
+		target-path = "/";
 
 		__overlay__ {
 
@@ -1072,7 +1072,7 @@
 	};
 
 	fragment@modemif {
-		target-path = [2f 00];
+		target-path = "/";
 
 		__overlay__ {
 			#address-cells = <0x02>;
@@ -1549,7 +1549,7 @@
 	};
 
 	fragment@inputbooster {
-		target-path = [2f 00];
+		target-path = "/";
 
 		__overlay__ {
 
@@ -1712,7 +1712,7 @@
 	};
 
 	fragment@common {
-		target-path = [2f 00];
+		target-path = "/";
 
 		__overlay__ {
 			#address-cells = <0x02>;
@@ -2830,7 +2830,7 @@
 	};
 
 	fragment@model {
-		target-path = [2f 00];
+		target-path = "/";
 
 		__overlay__ {
 			#address-cells = <0x02>;
@@ -2868,7 +2868,7 @@
 	};
 
 	fragment@lcd {
-		target-path = [2f 00];
+		target-path = "/";
 
 		__overlay__ {
 
@@ -3948,7 +3948,7 @@
 	};
 
 	fragment@camera {
-		target-path = [2f 00];
+		target-path = "/";
 
 		__overlay__ {
 
