@@ -204,11 +204,22 @@ static int psci_0_2_cpu_off(u32 state)
 	return __psci_cpu_off(PSCI_0_2_FN_CPU_OFF, state);
 }
 
+/*
+ * Older Exynos850 firmware takes CPU IDs as cluster << 8 | core, without the
+ * thread level that the cores report in Aff0 of MPIDR_EL1.
+ */
+static bool psci_mpidr_no_thread __ro_after_init;
+
+static unsigned long psci_firmware_cpuid(unsigned long cpuid)
+{
+	return psci_mpidr_no_thread ? cpuid >> MPIDR_LEVEL_BITS : cpuid;
+}
+
 static int __psci_cpu_on(u32 fn, unsigned long cpuid, unsigned long entry_point)
 {
 	int err;
 
-	err = invoke_psci_fn(fn, cpuid, entry_point, 0);
+	err = invoke_psci_fn(fn, psci_firmware_cpuid(cpuid), entry_point, 0);
 	return psci_to_linux_errno(err);
 }
 
@@ -244,7 +255,8 @@ static int psci_affinity_info(unsigned long target_affinity,
 		unsigned long lowest_affinity_level)
 {
 	return invoke_psci_fn(PSCI_FN_NATIVE(0_2, AFFINITY_INFO),
-			      target_affinity, lowest_affinity_level, 0);
+			      psci_firmware_cpuid(target_affinity),
+			      lowest_affinity_level, 0);
 }
 
 static int psci_migrate_info_type(void)
@@ -615,6 +627,8 @@ int __init psci_dt_init(void)
 		of_node_put(np);
 		return -ENODEV;
 	}
+
+	psci_mpidr_no_thread = of_property_read_bool(np, "samsung,mpidr-no-thread");
 
 	init_fn = (psci_initcall_t)matched_np->data;
 	ret = init_fn(np);
