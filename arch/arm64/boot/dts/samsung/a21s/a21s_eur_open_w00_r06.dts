@@ -3443,7 +3443,7 @@
 			status = "ok";
 			pinctrl-names = "on_state", "off_state";
 			pinctrl-0 = <0xffffffff 0xffffffff>;
-			pinctrl-1 = <0xffffffff>;
+			pinctrl-1 = <0x8b>;
 			num-cs = <0x03>;
 
 			synaptics_tcm@0 {
@@ -3453,7 +3453,7 @@
 				spi-max-frequency = <0x6acfc0>;
 				pinctrl-names = "on_state", "off_state";
 				pinctrl-0 = <0x28 0xffffffff 0xffffffff>;
-				pinctrl-1 = <0x29 0xffffffff>;
+				pinctrl-1 = <0x29 0x8b>;
 				synaptics,irq-gpio = <0xffffffff 0x00 0x2008>;
 				synaptics,irq-on-state = <0x00>;
 				synaptics,cs-gpio = <0xffffffff 0x00 0x00>;
@@ -3481,7 +3481,7 @@
 				spi-max-frequency = <0x989680>;
 				pinctrl-names = "on_state", "off_state";
 				pinctrl-0 = <0x28 0xffffffff 0xffffffff>;
-				pinctrl-1 = <0x29 0xffffffff>;
+				pinctrl-1 = <0x29 0x8b>;
 				himax,irq-gpio = <0xffffffff 0x00 0x00>;
 				himax,cs-gpio = <0xffffffff 0x00 0x00>;
 				himax,panel_type = <0x7200>;
@@ -3510,7 +3510,7 @@
 				novatek,cs-gpio = <0xffffffff 0x00 0x00>;
 				pinctrl-names = "on_state", "off_state";
 				pinctrl-0 = <0x28 0xffffffff 0xffffffff>;
-				pinctrl-1 = <0x29 0xffffffff>;
+				pinctrl-1 = <0x29 0x8b>;
 				novatek,resolution = <0x2d0 0x640>;
 				novatek,lcdtype = <0xf200>;
 				novatek,fw_name = "tsp_novatek/nt36675_a21s_csot.bin";
@@ -6436,6 +6436,21 @@
 		};
 	};
 
+	fragment@spi1_sleep {
+		target = <0xffffffff>;
+
+		__overlay__ {
+
+			spi1-sleep {
+				samsung,pins = "gpm0-0", "gpm1-0", "gpm2-0", "gpm3-0";
+				samsung,pin-function = <0x00>;
+				samsung,pin-pud = <0x01>;
+				samsung,pin-drv = <0x00>;
+				phandle = <0x8b>;
+			};
+		};
+	};
+
 	__symbols__ {
 		smd = "/fragment@smd/__overlay__/samsung_mobile_device";
 		sec_ap_thermistor = "/fragment@smd/__overlay__/samsung_mobile_device/sec_thermistor@0";
@@ -6666,14 +6681,13 @@
 		spi_1 = "/fragment@34:target:0";
 		spi1_bus = "/fragment@34/__overlay__:pinctrl-0:0", "/fragment@34/__overlay__/synaptics_tcm@0:pinctrl-0:4", "/fragment@34/__overlay__/himax_ts@1:pinctrl-0:4", "/fragment@34/__overlay__/novatek@2:pinctrl-0:4";
 		spi1_cs = "/fragment@34/__overlay__:pinctrl-0:4", "/fragment@34/__overlay__/synaptics_tcm@0:pinctrl-0:8", "/fragment@34/__overlay__/himax_ts@1:pinctrl-0:8", "/fragment@34/__overlay__/novatek@2:pinctrl-0:8";
-		spi1_sleep = "/fragment@34/__overlay__:pinctrl-1:0", "/fragment@34/__overlay__/synaptics_tcm@0:pinctrl-1:4", "/fragment@34/__overlay__/himax_ts@1:pinctrl-1:4", "/fragment@34/__overlay__/novatek@2:pinctrl-1:4";
 		gpm3 = "/fragment@34/__overlay__/synaptics_tcm@0:synaptics,cs-gpio:0", "/fragment@34/__overlay__/himax_ts@1:himax,cs-gpio:0", "/fragment@34/__overlay__/novatek@2:novatek,cs-gpio:0";
 		i2c3_bus = "/fragment@35:target:0";
 		i2c_3 = "/fragment@36:target:0";
 		usbdrd_dwc3 = "/fragment@38:target:0";
 		usbdrd_phy0 = "/fragment@39:target:0";
 		reserved_memory = "/fragment@40:target:0";
-		pinctrl_1 = "/fragment@42:target:0";
+		pinctrl_1 = "/fragment@42:target:0", "/fragment@spi1_sleep:target:0";
 		i2c_2 = "/fragment@45:target:0";
 		i2c_6 = "/fragment@46:target:0";
 		gpa4 = "/fragment@46/__overlay__/isg5320a_sub@2C:interrupt-parent:0", "/fragment@46/__overlay__/isg5320a_sub@2C:isg5320a_sub,irq-gpio:0";
@@ -7286,20 +7300,21 @@
 		fragment@34 {
 
 			__overlay__ {
+				pinctrl-1 = <0x00>;
 
 				synaptics_tcm@0 {
 					pinctrl-0 = <0x00>;
-					pinctrl-1 = <0x00>;
+					pinctrl-1 = <0x00 0x04>;
 				};
 
 				himax_ts@1 {
 					pinctrl-0 = <0x00>;
-					pinctrl-1 = <0x00>;
+					pinctrl-1 = <0x00 0x04>;
 				};
 
 				novatek@2 {
 					pinctrl-0 = <0x00>;
-					pinctrl-1 = <0x00>;
+					pinctrl-1 = <0x00 0x04>;
 				};
 			};
 		};
