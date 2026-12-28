@@ -1744,6 +1744,16 @@
 				};
 			};
 
+			sec-reboot {
+				compatible = "samsung,sec-reboot";
+				samsung,syscon-phandle = <0xffffffff>;
+				reboot-offset = <0x3c00>;
+				shutdown-offset = <0x30c>;
+				shutdown-trigger = <0x100>;
+				magic-inform = <0x808>;
+				panic-inform = <0x80c>;
+			};
+
 			gpio_keys {
 				status = "okay";
 				compatible = "gpio-keys";
@@ -6614,6 +6624,7 @@
 		abox_spdy = "/fragment@common/__overlay__/sound/spdy/cpu:sound-dai:0";
 		abox = "/fragment@common/__overlay__/sound/sifs0/cpu:sound-dai:0", "/fragment@common/__overlay__/sound/sifs1/cpu:sound-dai:0", "/fragment@common/__overlay__/sound/sifs2/cpu:sound-dai:0", "/fragment@common/__overlay__/sound/sifs3/cpu:sound-dai:0", "/fragment@common/__overlay__/sound/sifs4/cpu:sound-dai:0", "/fragment@common/__overlay__/sound/sifs5/cpu:sound-dai:0", "/fragment@common/__overlay__/sound/nsrc0/cpu:sound-dai:0", "/fragment@common/__overlay__/sound/nsrc1/cpu:sound-dai:0", "/fragment@common/__overlay__/sound/nsrc2/cpu:sound-dai:0", "/fragment@common/__overlay__/sound/nsrc3/cpu:sound-dai:0", "/fragment@common/__overlay__/sound/nsrc4/cpu:sound-dai:0", "/fragment@common/__overlay__/sound/echo/cpu:sound-dai:0", "/fragment@common/__overlay__/sound/fwd/cpu:sound-dai:0", "/fragment@37:target:0";
 		udc = "/fragment@common/__overlay__/usb_notifier:udc:0", "/fragment@63:target:0";
+		pmu_system_controller = "/fragment@common/__overlay__/sec-reboot:samsung,syscon-phandle:0";
 		chosen = "/fragment@17:target:0";
 		serial_0 = "/fragment@18:target:0";
 		pinctrl_4 = "/fragment@19:target:0";
