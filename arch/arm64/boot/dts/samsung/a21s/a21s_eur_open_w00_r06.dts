@@ -1801,6 +1801,9 @@
 				interrupts = <0x00 0x35 0x04>;
 				mbox,name = "gnss_mailbox";
 				mbox,id = <0x00>;
+				num_shared_reg = <0x04>;
+				shared_reg_offset = <0x80>;
+				use_sw_reset_reg = <0x01>;
 				phandle = <0x17>;
 			};
 
@@ -1832,11 +1835,18 @@
 				reg_tx_head = <0x01 0x01>;
 				reg_tx_tail = <0x01 0x00>;
 				fault_info = <0x01 0x200000 0x180000>;
-				shmem,gnss_code_offset = <0x00>;
-				shmem,gnss_code_size = <0x00>;
+				shmem,code_offset = <0x00>;
+				shmem,code_allowed_size = <0x380000>;
 				shmem,ipc_offset = <0x380000>;
 				shmem,ipc_size = <0x80000>;
-				shmem,ipc_reg_cnt = <0x20>;
+				shmem,ipc_rx_offset = <0x00>;
+				shmem,ipc_rx_size = <0x40000>;
+				shmem,ipc_tx_offset = <0x40000>;
+				shmem,ipc_tx_size = <0x3ff80>;
+				shmem,ipc_reg_offset = <0x7ff80>;
+				shmem,ipc_reg_size = <0x80>;
+				shmem,base_addr = <0x60000000>;
+				shmem,base_addr_2nd = <0xa0000000>;
 			};
 
 			but_zones {
