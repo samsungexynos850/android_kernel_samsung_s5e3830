@@ -3017,23 +3017,23 @@
 
 				__gpio_lcd_bl_en {
 					compatible = "regulator-fixed";
-					regulator-name = "gpio_lcd_bl_en";
+					regulator-name = "lcd_bl_en";
 					gpio = <0xffffffff 0x01 0x00>;
 					enable-active-high;
 					regulator-boot-on;
 					phandle = <0x74>;
 				};
 
-				panel_power_enable_boot {
-					type = "regulator,enable", "vdd_ldo28", "regulator,enable", "gpio_lcd_rst", "regulator,enable", "gpio_lcd_bl_en";
+				panel_boot_enable {
+					type = "regulator,enable", "vdd_ldo28", "regulator,enable", "gpio_lcd_rst", "regulator,enable", "lcd_bl_en";
 				};
 
 				panel_power_enable {
-					type = "regulator,enable", "vdd_ldo28", "delay,usleep", "1000", "regulator,enable", "gpio_lcd_bl_en", "delay,usleep", "1000";
+					type = "regulator,enable", "vdd_ldo28", "delay,usleep", "1000", "regulator,enable", "lcd_bl_en", "delay,usleep", "1000";
 				};
 
 				panel_power_disable {
-					type = "delay,usleep", "3000", "regulator,disable", "gpio_lcd_bl_en", "delay,usleep", "5000", "regulator,disable", "vdd_ldo28", "delay,usleep", "5000";
+					type = "delay,usleep", "3000", "regulator,disable", "lcd_bl_en", "delay,usleep", "5000", "regulator,disable", "vdd_ldo28", "delay,usleep", "5000";
 				};
 
 				panel_reset {
@@ -3083,16 +3083,16 @@
 			decon_board_hx83104 {
 				phandle = <0x1d>;
 
-				panel_power_enable_boot {
-					type = "regulator,enable", "vdd_ldo28", "regulator,enable", "gpio_lcd_rst", "regulator,enable", "gpio_lcd_bl_en";
+				panel_boot_enable {
+					type = "regulator,enable", "vdd_ldo28", "regulator,enable", "gpio_lcd_rst", "regulator,enable", "lcd_bl_en";
 				};
 
 				panel_power_enable {
-					type = "regulator,enable", "vdd_ldo28", "delay,usleep", "1000", "regulator,enable", "gpio_lcd_bl_en", "delay,usleep", "1000";
+					type = "regulator,enable", "vdd_ldo28", "delay,usleep", "1000", "regulator,enable", "lcd_bl_en", "delay,usleep", "1000";
 				};
 
 				panel_power_disable {
-					type = "delay,usleep", "3000", "regulator,disable", "gpio_lcd_bl_en", "delay,usleep", "5000", "regulator,disable", "vdd_ldo28", "delay,usleep", "5000";
+					type = "delay,usleep", "3000", "regulator,disable", "lcd_bl_en", "delay,usleep", "5000", "regulator,disable", "vdd_ldo28", "delay,usleep", "5000";
 				};
 
 				panel_reset {
@@ -3142,16 +3142,16 @@
 			decon_board_nt36575 {
 				phandle = <0x1e>;
 
-				panel_power_enable_boot {
-					type = "regulator,enable", "vdd_ldo28", "regulator,enable", "gpio_lcd_rst", "regulator,enable", "gpio_lcd_bl_en";
+				panel_boot_enable {
+					type = "regulator,enable", "vdd_ldo28", "regulator,enable", "gpio_lcd_rst", "regulator,enable", "lcd_bl_en";
 				};
 
 				panel_power_enable {
-					type = "regulator,enable", "vdd_ldo28", "delay,usleep", "2000", "regulator,enable", "gpio_lcd_bl_en", "delay,usleep", "2000";
+					type = "regulator,enable", "vdd_ldo28", "delay,usleep", "2000", "regulator,enable", "lcd_bl_en", "delay,usleep", "2000";
 				};
 
 				panel_power_disable {
-					type = "delay,usleep", "3000", "regulator,disable", "gpio_lcd_bl_en", "delay,usleep", "5000", "regulator,disable", "vdd_ldo28", "delay,msleep", "30";
+					type = "delay,usleep", "3000", "regulator,disable", "lcd_bl_en", "delay,usleep", "5000", "regulator,disable", "vdd_ldo28", "delay,msleep", "30";
 				};
 
 				panel_reset {
@@ -3584,7 +3584,7 @@
 				synaptics,area-size = <0x30 0x51 0x1e>;
 				synaptics,fw_name = "tsp_synaptics/td4150_a21s.bin";
 				synaptics,regulator_lcd_vdd = "vdd_ldo28";
-				synaptics,regulator_lcd_bl = "gpio_lcd_bl_en";
+				synaptics,regulator_lcd_bl = "lcd_bl_en";
 				synaptics,regulator_lcd_reset = "gpio_lcd_rst";
 				synaptics,enable_settings_aot;
 
@@ -3612,7 +3612,7 @@
 				himax,firmware_name = "tsp_himax/hx83112a_a21s.bin";
 				report_type = <0x01>;
 				himax,lcd_regulators_pwr1 = "vdd_ldo28";
-				himax,lcd_regulators_pwr2 = "gpio_lcd_bl_en";
+				himax,lcd_regulators_pwr2 = "lcd_bl_en";
 				himax,lcd_regulators_reset = "gpio_lcd_rst";
 
 				controller-data {
@@ -3636,7 +3636,7 @@
 				novatek,fw_name_mp = "tsp_novatek/nt36675_a21s_mp_csot.bin";
 				novatek,regulator_lcd_vdd = "vdd_ldo28";
 				novatek,regulator_lcd_reset = "gpio_lcd_rst";
-				novatek,regulator_lcd_bl = "gpio_lcd_bl_en";
+				novatek,regulator_lcd_bl = "lcd_bl_en";
 				novatek,enable_settings_aot;
 				novatek,swrst-n8-addr = <0x3f0fe>;
 				novatek,spi-rd-fast-addr = <0x3f310>;

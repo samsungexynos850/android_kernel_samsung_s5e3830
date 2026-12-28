@@ -2492,10 +2492,10 @@ int syna_tcm_get_lcd_regulator(struct syna_tcm_hcd *tcm_hcd, bool on)
 			return PTR_ERR(tcm_hcd->regulator_lcd_reset);
 		}
 
-		tcm_hcd->regulator_lcd_bl_en = regulator_get(NULL, "gpio_lcd_bl_en");
+		tcm_hcd->regulator_lcd_bl_en = regulator_get(NULL, "lcd_bl_en");
 		if (IS_ERR(tcm_hcd->regulator_lcd_bl_en)) {
 			input_err(true, tcm_hcd->pdev->dev.parent, "%s: Failed to get %s regulator.\n",
-				 __func__, "gpio_lcd_bl_en");
+				 __func__, "lcd_bl_en");
 			return PTR_ERR(tcm_hcd->regulator_lcd_bl_en);
 		}
 	} else {
