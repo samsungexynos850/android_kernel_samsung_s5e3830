@@ -1117,6 +1117,7 @@
 				legacy_raw_buffer_offset = <0x3000>;
 				legacy_raw_txq_size = <0x1fd000>;
 				legacy_raw_rxq_size = <0x200000>;
+				legacy_raw_rx_buffer_cached = <0x00>;
 				ap2cp_msg = <0x01 0x00>;
 				cp2ap_msg = <0x01 0x01>;
 				ap2cp_united_status = <0x01 0x02>;
@@ -1141,6 +1142,8 @@
 				sbi_pda_active_pos = <0x05>;
 				sbi_ap_status_mask = <0x0f>;
 				sbi_ap_status_pos = <0x01>;
+				sbi_tx_flowctl_mask = <0x00>;
+				sbi_tx_flowctl_pos = <0x00>;
 				sbi_cp_rat_mode_mask = <0x3f>;
 				sbi_cp_rat_mode_pos = <0x1a>;
 				sbi_cp_evs_mode_mask = <0x01>;
@@ -1155,6 +1158,9 @@
 				sbi_ap2cp_kerneltime_sec_pos = <0x14>;
 				sbi_ap2cp_kerneltime_usec_mask = <0xfffff>;
 				sbi_ap2cp_kerneltime_usec_pos = <0x00>;
+				pktproc_use_36bit_addr = <0x00>;
+				devfreq_use_dfs_max_freq = <0x00>;
+				devfreq_cal_id_mif = <0x00>;
 				cp_btl_node_name = "ramdump_memshare";
 				mif,num_iodevs = <0x16>;
 				phandle = <0x71>;
@@ -1167,7 +1173,7 @@
 						iod,format = <0x01>;
 						iod,io_type = <0x01>;
 						iod,link_type = <0x00>;
-						iod,attrs = <0x2082>;
+						iod,attrs = <0x82>;
 						iod,max_tx_size = <0x800>;
 						iod,ul_num_buffers = <0x10>;
 						iod,ul_buffer_size = <0x800>;
@@ -1447,15 +1453,27 @@
 			cp_mailbox {
 				compatible = "samsung,exynos-cp-mailbox";
 				reg = <0x00 0x11920000 0x180>;
+				num_shared_reg = <0x0a>;
+				shared_reg_offset = <0x80>;
+				use_sw_reset_reg = <0x01>;
 				interrupt-parent = <0xffffffff>;
 				interrupts = <0x00 0x33 0x04>;
-				mcu,name = "cp_mailbox";
-				mcu,id = <0x00>;
-				mcu,irq_affinity_mask = <0x00>;
+
+				cp_mailbox_irqs {
+
+					cp_irq_0 {
+						cp_irq,enable = <0x01>;
+						cp_irq,name = "cp_mbox_irq_0";
+						cp_irq,idx = <0x00>;
+						cp_irq,sfr = <0x00 0x10 0x14 0x00>;
+						cp_irq,affinity = <0x00>;
+					};
+				};
 			};
 
 			cp_shmem {
 				compatible = "samsung,exynos-cp-shmem";
+				memory-region = <0xffffffff>;
 				cp_num = <0x00>;
 				use_mem_map_on_cp = <0x01>;
 
@@ -6678,6 +6696,7 @@
 		sd2_clk_fast_slew_rate_4x = "/fragment@29/__overlay__:pinctrl-6:0";
 		sd2_pins_as_pdn = "/fragment@29/__overlay__:pinctrl-7:0";
 		usi_00_cmgp = "/fragment@32:target:0";
+		cp_rmem = "/fragment@modemif/__overlay__/cp_shmem:memory-region:0";
 		spi_1 = "/fragment@34:target:0";
 		spi1_bus = "/fragment@34/__overlay__:pinctrl-0:0", "/fragment@34/__overlay__/synaptics_tcm@0:pinctrl-0:4", "/fragment@34/__overlay__/himax_ts@1:pinctrl-0:4", "/fragment@34/__overlay__/novatek@2:pinctrl-0:4";
 		spi1_cs = "/fragment@34/__overlay__:pinctrl-0:4", "/fragment@34/__overlay__/synaptics_tcm@0:pinctrl-0:8", "/fragment@34/__overlay__/himax_ts@1:pinctrl-0:8", "/fragment@34/__overlay__/novatek@2:pinctrl-0:8";
