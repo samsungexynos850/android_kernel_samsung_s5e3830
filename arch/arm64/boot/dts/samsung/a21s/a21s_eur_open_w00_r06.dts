@@ -595,12 +595,12 @@
 			#address-cells = <0x01>;
 			#size-cells = <0x00>;
 
-			s2mpu12mfd@00 {
+			s2mpu12mfd@1f {
 				compatible = "samsung,s2mpu12mfd";
 				acpm-ipc-channel = <0x02>;
 				i2c-speedy-address;
 				s2mpu12,wakeup = "enabled";
-				reg = <0x00>;
+				reg = <0x1f>;
 				interrupts = <0x00 0x38 0x04>;
 				pinctrl-names = "default";
 				pinctrl-0 = <0x0d>;
@@ -6438,35 +6438,35 @@
 		usbpd_irq = "/fragment@5/__overlay__/usbpd_irq";
 		s2mu106 = "/fragment@6/__overlay__/s2mu106@3D";
 		pm_wrstbi = "/fragment@8/__overlay__/pm-wrstbi";
-		b1_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/BUCK1";
-		b2_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/BUCK2";
-		b4_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/BUCK4";
-		b5_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/BUCK5";
-		l1_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO1";
-		l2_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO2";
-		l3_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO3";
-		l4_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO4";
-		l5_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO5";
-		l6_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO6";
-		l7_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO7";
-		l8_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO8";
-		l9_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO9";
-		l10_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO10";
-		l11_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO11";
-		l23_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO23";
-		l24_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO24";
-		l25_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO25";
-		l26_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO26";
-		l27_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO27";
-		l28_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO28";
-		l29_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO29";
-		l30_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO30";
-		l31_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO31";
-		l32_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO32";
-		l33_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO33";
-		l34_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO34";
-		l35_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO35";
-		l36_reg = "/fragment@9/__overlay__/s2mpu12mfd@00/regulators/LDO36";
+		b1_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/BUCK1";
+		b2_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/BUCK2";
+		b4_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/BUCK4";
+		b5_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/BUCK5";
+		l1_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO1";
+		l2_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO2";
+		l3_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO3";
+		l4_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO4";
+		l5_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO5";
+		l6_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO6";
+		l7_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO7";
+		l8_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO8";
+		l9_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO9";
+		l10_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO10";
+		l11_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO11";
+		l23_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO23";
+		l24_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO24";
+		l25_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO25";
+		l26_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO26";
+		l27_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO27";
+		l28_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO28";
+		l29_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO29";
+		l30_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO30";
+		l31_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO31";
+		l32_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO32";
+		l33_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO33";
+		l34_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO34";
+		l35_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO35";
+		l36_reg = "/fragment@9/__overlay__/s2mpu12mfd@1f/regulators/LDO36";
 		vib_en_gpio = "/fragment@10/__overlay__/vib_en_gpio";
 		btp_irq = "/fragment@11/__overlay__/btp-irq";
 		btp_irq_sleep = "/fragment@11/__overlay__/btp-irq-sleep";
@@ -6732,7 +6732,7 @@
 
 			__overlay__ {
 
-				s2mpu12mfd@00 {
+				s2mpu12mfd@1f {
 					pinctrl-0 = <0x00>;
 				};
 			};
