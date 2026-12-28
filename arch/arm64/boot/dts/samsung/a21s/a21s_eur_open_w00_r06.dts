@@ -1576,156 +1576,246 @@
 			input_booster {
 				status = "okay";
 				compatible = "input_booster";
+				max_resource_count = "7";
+				max_cluster_count = "3";
 				#address-cells = <0x01>;
 				#size-cells = <0x00>;
+				cpu_cluster_policy = "4,0";
+				ib_release_values = "0,0,0,0,0,0,0";
+				allowed_resources = "1,3,4";
 
 				booster_key@1 {
-					input_booster,label = "KEY";
+					input_booster,label = "key";
 					input_booster,type = <0x00>;
-					input_booster,levels = <0x01>;
-					input_booster,cpu1_freqs = <0x163780>;
-					input_booster,cpu0_freqs = <0x163780>;
-					input_booster,mif_freqs = <0x00>;
-					input_booster,int_freqs = <0x00>;
-					input_booster,hmp_boost = <0x01>;
-					input_booster,dma_latency = <0x00>;
-					input_booster,head_times = <0x1f4>;
-					input_booster,tail_times = <0x1f4>;
-					input_booster,phase_times = <0x00>;
+					input_booster,head_time = <0x1f4>;
+					input_booster,tail_time = <0x00>;
+
+					inputbooster,resource {
+						compatible = "resource";
+
+						resource@1 {
+							resource,label = "cluster1";
+							resource,value = <0x163780 0x00>;
+						};
+
+						resource@4 {
+							resource,label = "mif";
+							resource,value = <0x00 0x00>;
+						};
+
+						resource@5 {
+							resource,label = "int";
+							resource,value = <0x00 0x00>;
+						};
+					};
 				};
 
 				booster_key@2 {
-					input_booster,label = "TOUCHKEY";
+					input_booster,label = "touchkey";
 					input_booster,type = <0x01>;
-					input_booster,levels = <0x01>;
-					input_booster,cpu1_freqs = <0x163780>;
-					input_booster,cpu0_freqs = <0x163780>;
-					input_booster,mif_freqs = <0x00>;
-					input_booster,int_freqs = <0x00>;
-					input_booster,hmp_boost = <0x01>;
-					input_booster,dma_latency = <0x00>;
-					input_booster,head_times = <0x00>;
-					input_booster,tail_times = <0xc8>;
-					input_booster,phase_times = <0x00>;
+					input_booster,head_time = <0x00>;
+					input_booster,tail_time = <0xc8>;
+
+					inputbooster,resource {
+						compatible = "resource";
+
+						resource@1 {
+							resource,label = "cluster1";
+							resource,value = <0x163780 0x00>;
+						};
+
+						resource@4 {
+							resource,label = "mif";
+							resource,value = <0x00 0x00>;
+						};
+
+						resource@5 {
+							resource,label = "int";
+							resource,value = <0x00 0x00>;
+						};
+					};
 				};
 
 				booster_key@3 {
-					input_booster,label = "TOUCH";
+					input_booster,label = "touch";
 					input_booster,type = <0x02>;
-					input_booster,levels = <0x01 0x02 0x03>;
-					input_booster,cpu1_freqs = <0x11a788 0x11a788 0x101148>;
-					input_booster,cpu0_freqs = <0x11a788 0x11a788 0x101148>;
-					input_booster,mif_freqs = <0xf78f0 0xf78f0 0xf78f0>;
-					input_booster,int_freqs = <0x00 0x00 0x00>;
-					input_booster,hmp_boost = <0x01 0x01 0x01>;
-					input_booster,dma_latency = <0x00 0x00 0x00>;
-					input_booster,head_times = <0x82 0x82 0x00>;
-					input_booster,tail_times = <0x00 0x00 0x1f4>;
-					input_booster,phase_times = <0x00 0x00 0x00>;
+					input_booster,head_time = <0x82>;
+					input_booster,tail_time = <0x1f4>;
+
+					inputbooster,resource {
+						compatible = "resource";
+
+						resource@1 {
+							resource,label = "cluster1";
+							resource,value = <0x11a788 0x101148>;
+						};
+
+						resource@4 {
+							resource,label = "mif";
+							resource,value = <0xf78f0 0xf78f0>;
+						};
+
+						resource@5 {
+							resource,label = "int";
+							resource,value = <0x00 0x00>;
+						};
+					};
 				};
 
 				booster_key@4 {
-					input_booster,label = "MULTITOUCH";
+					input_booster,label = "multitouch";
 					input_booster,type = <0x03>;
-					input_booster,levels = <0x01 0x02>;
-					input_booster,cpu1_freqs = <0x11a788 0x101148>;
-					input_booster,cpu0_freqs = <0x11a788 0x101148>;
-					input_booster,mif_freqs = <0xf78f0 0xf78f0>;
-					input_booster,int_freqs = <0x00 0x00>;
-					input_booster,hmp_boost = <0x01 0x01>;
-					input_booster,dma_latency = <0x00 0x00>;
-					input_booster,head_times = <0x3e8 0x00>;
-					input_booster,tail_times = <0x00 0x1f4>;
-					input_booster,phase_times = <0x00 0x00>;
+					input_booster,head_time = <0x3e8>;
+					input_booster,tail_time = <0x1f4>;
+
+					inputbooster,resource {
+						compatible = "resource";
+
+						resource@1 {
+							resource,label = "cluster1";
+							resource,value = <0x11a788 0x101148>;
+						};
+
+						resource@4 {
+							resource,label = "mif";
+							resource,value = <0xf78f0 0xf78f0>;
+						};
+
+						resource@5 {
+							resource,label = "int";
+							resource,value = <0x00 0x00>;
+						};
+					};
 				};
 
 				booster_key@5 {
-					input_booster,label = "KEYBOARD";
+					input_booster,label = "keyboard";
 					input_booster,type = <0x04>;
-					input_booster,levels = <0x01 0x02>;
-					input_booster,cpu1_freqs = <0x13d620 0xe7b08>;
-					input_booster,cpu0_freqs = <0x13d620 0xe7b08>;
-					input_booster,mif_freqs = <0x00 0x00>;
-					input_booster,int_freqs = <0x00 0x00>;
-					input_booster,hmp_boost = <0x01 0x01>;
-					input_booster,dma_latency = <0x00 0x00>;
-					input_booster,head_times = <0x82 0x82>;
-					input_booster,tail_times = <0x00 0x00>;
-					input_booster,phase_times = <0x00 0x00>;
+					input_booster,head_time = <0x82>;
+					input_booster,tail_time = <0x00>;
+
+					inputbooster,resource {
+						compatible = "resource";
+
+						resource@1 {
+							resource,label = "cluster1";
+							resource,value = <0x13d620 0xe7b08>;
+						};
+
+						resource@4 {
+							resource,label = "mif";
+							resource,value = <0x00 0x00>;
+						};
+
+						resource@5 {
+							resource,label = "int";
+							resource,value = <0x00 0x00>;
+						};
+					};
 				};
 
 				booster_key@6 {
-					input_booster,label = "MOUSE";
+					input_booster,label = "mouse";
 					input_booster,type = <0x05>;
-					input_booster,levels = <0x01 0x02>;
-					input_booster,cpu1_freqs = <0x13d620 0xe7b08>;
-					input_booster,cpu0_freqs = <0x13d620 0xe7b08>;
-					input_booster,mif_freqs = <0x00 0x00>;
-					input_booster,int_freqs = <0x00 0x00>;
-					input_booster,hmp_boost = <0x01 0x01>;
-					input_booster,dma_latency = <0x00 0x00>;
-					input_booster,head_times = <0x82 0x00>;
-					input_booster,tail_times = <0x00 0x1f4>;
-					input_booster,phase_times = <0x00 0x00>;
+					input_booster,head_time = <0x82>;
+					input_booster,tail_time = <0x1f4>;
+
+					inputbooster,resource {
+						compatible = "resource";
+
+						resource@1 {
+							resource,label = "cluster1";
+							resource,value = <0x13d620 0xe7b08>;
+						};
+
+						resource@4 {
+							resource,label = "mif";
+							resource,value = <0x00 0x00>;
+						};
+
+						resource@5 {
+							resource,label = "int";
+							resource,value = <0x00 0x00>;
+						};
+					};
 				};
 
 				booster_key@7 {
-					input_booster,label = "MOUSE WHEEL";
+					input_booster,label = "mouse_wheel";
 					input_booster,type = <0x06>;
-					input_booster,levels = <0x01 0x02>;
-					input_booster,cpu1_freqs = <0x13d620 0x00>;
-					input_booster,cpu0_freqs = <0x13d620 0x00>;
-					input_booster,mif_freqs = <0x00 0x00>;
-					input_booster,int_freqs = <0x00 0x00>;
-					input_booster,hmp_boost = <0x01 0x00>;
-					input_booster,dma_latency = <0x00 0x00>;
-					input_booster,head_times = <0x82 0x00>;
-					input_booster,tail_times = <0x00 0x00>;
-					input_booster,phase_times = <0x00 0x00>;
+					input_booster,head_time = <0x82>;
+					input_booster,tail_time = <0x00>;
+
+					inputbooster,resource {
+						compatible = "resource";
+
+						resource@1 {
+							resource,label = "cluster1";
+							resource,value = <0x13d620 0x00>;
+						};
+
+						resource@4 {
+							resource,label = "mif";
+							resource,value = <0xf78f0 0x00>;
+						};
+
+						resource@5 {
+							resource,label = "int";
+							resource,value = <0x00 0x00>;
+						};
+					};
 				};
 
 				booster_key@8 {
-					input_booster,label = "PEN HOVER";
+					input_booster,label = "pen_hover";
 					input_booster,type = <0x07>;
-					input_booster,levels = <0x01 0x02>;
-					input_booster,cpu1_freqs = <0x13d620 0xe7b08>;
-					input_booster,cpu0_freqs = <0x13d620 0xe7b08>;
-					input_booster,mif_freqs = <0x00 0x00>;
-					input_booster,int_freqs = <0x00 0x00>;
-					input_booster,hmp_boost = <0x01 0x01>;
-					input_booster,dma_latency = <0x00 0x00>;
-					input_booster,head_times = <0x82 0x00>;
-					input_booster,tail_times = <0x00 0x1f4>;
-					input_booster,phase_times = <0x00 0x00>;
+					input_booster,head_time = <0x82>;
+					input_booster,tail_time = <0x1f4>;
+
+					inputbooster,resource {
+						compatible = "resource";
+
+						resource@1 {
+							resource,label = "cluster1";
+							resource,value = <0x13d620 0xe7b08>;
+						};
+
+						resource@4 {
+							resource,label = "mif";
+							resource,value = <0x00 0x00>;
+						};
+
+						resource@5 {
+							resource,label = "int";
+							resource,value = <0x00 0x00>;
+						};
+					};
 				};
 
 				booster_key@9 {
-					input_booster,label = "PEN";
+					input_booster,label = "pen";
 					input_booster,type = <0x08>;
-					input_booster,levels = <0x01 0x02>;
-					input_booster,cpu1_freqs = <0x183350 0x11a788>;
-					input_booster,cpu0_freqs = <0x183350 0x11a788>;
-					input_booster,mif_freqs = <0xf78f0 0xf78f0>;
-					input_booster,int_freqs = <0x00>;
-					input_booster,hmp_boost = <0x01 0x01>;
-					input_booster,dma_latency = <0x00 0x00>;
-					input_booster,head_times = <0xc8 0x00>;
-					input_booster,tail_times = <0x00 0x258>;
-				};
+					input_booster,head_time = <0xc8>;
+					input_booster,tail_time = <0x258>;
 
-				booster_key@10 {
-					input_booster,label = "KEY_TWO";
-					input_booster,type = <0x09>;
-					input_booster,levels = <0x01>;
-					input_booster,cpu1_freqs = <0x1c2af0>;
-					input_booster,cpu0_freqs = <0x00>;
-					input_booster,mif_freqs = <0x00>;
-					input_booster,int_freqs = <0x00>;
-					input_booster,hmp_boost = <0x01>;
-					input_booster,dma_latency = <0x00>;
-					input_booster,head_times = <0x2bc>;
-					input_booster,tail_times = <0x2bc>;
-					input_booster,phase_times = <0x00>;
+					inputbooster,resource {
+						compatible = "resource";
+
+						resource@1 {
+							resource,label = "cluster1";
+							resource,value = <0x183350 0x11a788>;
+						};
+
+						resource@4 {
+							resource,label = "mif";
+							resource,value = <0xf78f0 0xf78f0>;
+						};
+
+						resource@5 {
+							resource,label = "int";
+							resource,value = <0x00 0x00>;
+						};
+					};
 				};
 			};
 		};
