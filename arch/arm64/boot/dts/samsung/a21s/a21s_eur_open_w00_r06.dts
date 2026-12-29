@@ -13,6 +13,17 @@
 		};
 	};
 
+	fragment@cpupm {
+		target-path = "/exynos-cpupm";
+
+		__overlay__ {
+
+			sicd {
+				entry-allowed = "";
+			};
+		};
+	};
+
 	fragment@smd {
 		target-path = "/";
 
