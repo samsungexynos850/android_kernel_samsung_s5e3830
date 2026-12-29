@@ -16,9 +16,8 @@
 #ifndef HIMAX_COMMON_H
 #define HIMAX_COMMON_H
 
-#include <asm/segment.h>
-#include <asm/uaccess.h>
-#include <asm/atomic.h>
+#include <linux/uaccess.h>
+#include <linux/atomic.h>
 
 #include <linux/delay.h>
 #include <linux/i2c.h>
@@ -35,7 +34,6 @@
 #include <linux/fs.h>
 #include <linux/buffer_head.h>
 #include <linux/pm_wakeup.h>
-#include <linux/wakelock.h>
 #include <linux/seq_file.h>
 #include <linux/proc_fs.h>
 #include <linux/regulator/consumer.h>
@@ -131,8 +129,8 @@
 #define  FW_SIZE_124k 	126976
 #define  FW_SIZE_128k 	131072
 
-#define TSP_PATH_EXTERNAL_FW		"/sdcard/Firmware/TSP/tsp.bin"
-#define TSP_PATH_EXTERNAL_FW_SIGNED	"/sdcard/Firmware/TSP/tsp_signed.bin"
+#define TSP_PATH_EXTERNAL_FW		"tsp.bin"
+#define TSP_PATH_EXTERNAL_FW_SIGNED	"tsp_signed.bin"
 
 #define NO_ERR 0
 #define READY_TO_SERVE 1
@@ -391,7 +389,7 @@ struct himax_ts_data {
 	struct mutex rw_lock;
 
 	struct completion resume_done;
-	struct wake_lock wakelock;
+	struct wakeup_source *wakelock;
 
 	struct delayed_work work_print_info;
 	u32 print_info_cnt_open;
@@ -437,7 +435,7 @@ struct himax_ts_data {
 #ifdef HX_SMART_WAKEUP
 	uint8_t SMWP_enable;
 	uint8_t gesture_cust_en[26];
-	struct wakeup_source ts_SMWP_wake_lock;
+	struct wakeup_source *ts_SMWP_wake_lock;
 #ifdef HX_P_SENSOR
 	bool psensor_flag;
 #endif

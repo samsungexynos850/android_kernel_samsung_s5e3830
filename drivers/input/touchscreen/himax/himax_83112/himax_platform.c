@@ -119,7 +119,7 @@ int himax_parse_dt(struct himax_ts_data *ts, struct himax_i2c_platform_data *pda
 	/* only for a20s */
 	rc = of_property_read_u32(dt, "himax,panel_type", &paneltype);
 	if (rc < 0) {
-		input_err(true, ts->dev, "%s: fail to get himax,panel_type value(0x0X)\n", __func__, paneltype);
+		input_err(true, ts->dev, "%s: fail to get himax,panel_type value(%d)\n", __func__, rc);
 	}
 #if IS_ENABLED(CONFIG_EXYNOS_DPU30)
 
@@ -382,9 +382,13 @@ int himax_bus_read(uint8_t command, uint8_t *data, uint32_t length, uint8_t toRe
 
 int himax_bus_write(uint8_t command, uint8_t *data, uint32_t length, uint8_t toRetry)
 {
-	uint8_t spi_format_buf[length + 2];
+	uint8_t *spi_format_buf;
 	int i = 0;
 	int result = 0;
+
+	spi_format_buf = kmalloc(length + 2, GFP_KERNEL);
+	if (!spi_format_buf)
+		return -ENOMEM;
 
 	mutex_lock(&(g_ts->spi_lock));
 	spi_format_buf[0] = 0xF2;
@@ -395,6 +399,7 @@ int himax_bus_write(uint8_t command, uint8_t *data, uint32_t length, uint8_t toR
 
 	result = himax_spi_write(spi_format_buf, length + 2);
 	mutex_unlock(&(g_ts->spi_lock));
+	kfree(spi_format_buf);
 
 	return result;
 }
@@ -406,22 +411,24 @@ int himax_bus_write_command(uint8_t command, uint8_t toRetry)
 
 int himax_bus_master_write(uint8_t *data, uint32_t length, uint8_t toRetry)
 {
-	uint8_t buf[length];
-
 	struct spi_transfer	t = {
-		.tx_buf	= buf,
 		.len	= length,
 	};
 	struct spi_message	m;
+	uint8_t *buf;
 	int result = 0;
 
-	mutex_lock(&(g_ts->spi_lock));
-	memcpy(buf, data, length);
+	buf = kmemdup(data, length, GFP_KERNEL);
+	if (!buf)
+		return -ENOMEM;
+	t.tx_buf = buf;
 
+	mutex_lock(&(g_ts->spi_lock));
 	spi_message_init(&m);
 	spi_message_add_tail(&t, &m);
 	result = himax_spi_sync(g_ts, &m);
 	mutex_unlock(&(g_ts->spi_lock));
+	kfree(buf);
 
 	return result;
 }
@@ -858,7 +865,7 @@ int fb_notifier_callback(struct notifier_block *self,
 
 	if (evdata && evdata->data && ts != NULL && ts->dev != NULL) {
 		blank = evdata->data;
-		input_dbg(false, g_ts->dev, "%s: called! event(%d) *blank(%d)\n", __func__, event, *blank);
+		input_dbg(false, g_ts->dev, "%s: called! event(%lu) *blank(%d)\n", __func__, event, *blank);
 
 		if (event == FB_EVENT_BLANK) {
 			switch (*blank) {
@@ -1022,4 +1029,5 @@ module_exit(himax_common_exit);
 
 MODULE_DESCRIPTION("Himax_common driver");
 MODULE_LICENSE("GPL");
+MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
 

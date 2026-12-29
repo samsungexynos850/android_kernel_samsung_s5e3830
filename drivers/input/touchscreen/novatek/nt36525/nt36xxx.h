@@ -23,7 +23,8 @@
 #include <linux/of.h>
 #include <linux/spi/spi.h>
 #include <linux/uaccess.h>
-#include <linux/input/sec_cmd.h>
+#include "../../../sec_input/sec_input.h"
+#include "../../../sec_input/sec_cmd.h"
 #include <linux/regulator/consumer.h>
 
 #if IS_ENABLED(CONFIG_HAS_EARLYSUSPEND)
@@ -97,7 +98,7 @@ extern const uint16_t gesture_key_array[];
 #define POINT_DATA_CHECKSUM 1
 #define POINT_DATA_CHECKSUM_LEN 65
 
-#define NVT_TS_DEFAULT_UMS_FW		"/sdcard/firmware/tsp/nvt.bin"
+#define NVT_TS_DEFAULT_UMS_FW		"nvt.bin"
 
 //---ESD Protect.---
 #define NVT_TOUCH_ESD_PROTECT 0

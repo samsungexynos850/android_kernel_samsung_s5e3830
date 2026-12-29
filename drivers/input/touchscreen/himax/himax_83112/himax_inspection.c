@@ -1,5 +1,7 @@
 #include "himax_inspection.h"
+#if IS_ENABLED(CONFIG_SPU_VERIFY)
 #include <linux/spu-verify.h>
+#endif
 
 extern int g_ts_dbg;
 
@@ -41,17 +43,11 @@ static int hx_test_data_pop_out(char *rslt_buf, char *filepath)
 {
 
 	struct file *raw_file = NULL;
-	struct filename *vts_name = NULL;
-	mm_segment_t fs;
 	loff_t pos = 0;
 	int ret_val = NO_ERR;
 	I("%s: Entering!\n", __func__);
 	I("data size=0x%04X\n", (uint32_t) strlen(rslt_buf));
-	vts_name = getname_kernel(filepath);
-
-	if (raw_file == NULL)
-		raw_file =
-			file_open_name(vts_name, O_TRUNC | O_CREAT | O_RDWR, 0660);
+	raw_file = filp_open(filepath, O_TRUNC | O_CREAT | O_RDWR, 0660);
 
 	if (IS_ERR(raw_file)) {
 		E("%s open file failed = %ld\n", __func__, PTR_ERR(raw_file));
@@ -59,14 +55,10 @@ static int hx_test_data_pop_out(char *rslt_buf, char *filepath)
 		goto SAVE_DATA_ERR;
 	}
 
-	fs = get_fs();
-	set_fs(get_ds());
-	vfs_write(raw_file, rslt_buf,
+	kernel_write(raw_file, rslt_buf,
 			g_1kind_raw_size * HX_CRITERIA_ITEM * sizeof(char), &pos);
 
 	filp_close(raw_file, NULL);
-
-	set_fs(fs);
 
 SAVE_DATA_ERR:
 	I("%s: End!\n", __func__);
@@ -2326,14 +2318,11 @@ static void fw_update(void *dev_data)
 
 #if IS_ENABLED(CONFIG_SAMSUNG_PRODUCT_SHIP)
 	const char *file_path = TSP_PATH_EXTERNAL_FW_SIGNED;
-	long ori_size = 0, spu_ret = 0;
 #else
 	const char *file_path = TSP_PATH_EXTERNAL_FW;
 #endif
-	struct file *fp = NULL;
-	mm_segment_t oldfs;
-	int fw_size, nread;
-	unsigned char *fw_data;
+	const struct firmware *fw_entry = NULL;
+	long fw_size;
 
 	sec_cmd_set_default_result(sec);
 	sec->cmd_state = SEC_CMD_STATUS_OK;
@@ -2366,46 +2355,25 @@ static void fw_update(void *dev_data)
 	case UMS:
 		input_info(true, g_ts->dev, "%s: file name = %s\n", __func__, file_path);
 
-		oldfs = get_fs();
-		set_fs(KERNEL_DS);
-		
-		fp = filp_open(file_path, O_RDONLY, S_IRUSR);
-		if (IS_ERR(fp)) {
+		if (request_firmware(&fw_entry, file_path, g_ts->dev)) {
 			input_err(true, g_ts->dev, "%s: failed to open %s\n", __func__, file_path);
-			goto fail_file_open;
+			goto fail_abnomal_parm;
 		}
 
-		fw_size = fp->f_path.dentry->d_inode->i_size;
-
+		fw_size = fw_entry->size;
 		if (fw_size > 0) {
-			fw_data = vzalloc(fw_size);
-			if (!fw_data) {
-				input_err(true, g_ts->dev, "%s: failed to alloc mem\n", __func__);
-				goto fail_fw_mem_alloc;
-			}
-			nread = vfs_read(fp, (char __user *)fw_data, fw_size, &fp->f_pos);
-		
 			input_info(true, g_ts->dev, "%s: start, file path %s, size %ld Bytes\n",
 					__func__, file_path, fw_size);
 
-			if (nread != fw_size) {
-				input_err(true, g_ts->dev, "%s: failed to read firmware file, nread %u Bytes\n",
-							__func__, nread);
-				goto fail_vfs_read;
+#if IS_ENABLED(CONFIG_SAMSUNG_PRODUCT_SHIP)
+#if IS_ENABLED(CONFIG_SPU_VERIFY)
+			fw_size -= SPU_METADATA_SIZE(TSP);
+			if (spu_firmware_signature_verify("TSP", fw_entry->data, fw_entry->size) != fw_size)
+#endif
+			{
+				input_err(true, g_ts->dev, "%s: signature verify failed\n", __func__);
+				goto fail_fw;
 			}
-
-#if defined(CONFIG_SAMSUNG_PRODUCT_SHIP)
-			ori_size = fw_size - SPU_METADATA_SIZE(TSP);
-
-			spu_ret = spu_firmware_signature_verify("TSP", fw_data, fw_size);
-			if (spu_ret != ori_size) {
-				input_err(true, g_ts->dev, "%s: signature verify failed, spu_ret:%ld, ori_size:%ld\n",
-					__func__, spu_ret, ori_size);
-				goto fail_vfs_read;
-			}
-			fw_size = ori_size;
-			input_info(true, g_ts->dev, "%s: signature verify success, spu_ret:%ld, ori_size:%ld\n",
-				__func__, spu_ret, ori_size);
 #endif
 
 			if (g_ts->fw_data_ums) {
@@ -2419,17 +2387,14 @@ static void fw_update(void *dev_data)
 			g_ts->fw_data_ums = vzalloc(fw_size);
 			if (!g_ts->fw_data_ums) {
 				input_err(true, g_ts->dev, "%s: failed to alloc g_ts->fw_data_ums mem\n", __func__);
-				goto fail_ums_mem_alloc;
+				goto fail_fw;
 			}
 
-			memcpy(g_ts->fw_data_ums, fw_data, fw_size);
+			memcpy(g_ts->fw_data_ums, fw_entry->data, fw_size);
 			g_ts->fw_size_ums = fw_size;
-		
-			vfree(fw_data);
 		}
 
-		filp_close(fp, current->files);
-		set_fs(oldfs);
+		release_firmware(fw_entry);
 
 		g_core_fp.fp_0f_operation_dirly();
 		g_core_fp.fp_reload_disable(0);
@@ -2452,13 +2417,8 @@ static void fw_update(void *dev_data)
 				__func__, buf, (int)strnlen(buf, sizeof(buf)));
 	return;
 
-fail_ums_mem_alloc:
-fail_vfs_read:
-	vfree(fw_data);
-fail_fw_mem_alloc:
-	filp_close(fp, NULL);
-fail_file_open: 
-	set_fs(oldfs);
+fail_fw:
+	release_firmware(fw_entry);
 fail_abnomal_parm:
 	sec->cmd_state = SEC_CMD_STATUS_FAIL;
 
@@ -3447,7 +3407,8 @@ static void get_short_all(void *dev_data)
 	if (val < 0) {
 		input_err(true, data->dev, "%s %s: get short fail!\n",
 				HIMAX_LOG_TAG, __func__);
-		snprintf(buf, sizeof(buf), "%s:get fail\n", __func__);
+		snprintf(buf, ic_data->HX_TX_NUM * ic_data->HX_RX_NUM * 10,
+				"%s:get fail\n", __func__);
 		himax_int_enable(1);
 		kfree(RAW);
 		goto END_OUPUT;
@@ -4583,7 +4544,7 @@ static ssize_t sensitivity_mode_store(struct device *dev,
 static ssize_t prox_power_off_show(struct device *dev,
 		struct device_attribute *attr, char *buf)
 {
-	input_info(true, g_ts->dev, "%s: %d\n", __func__, g_ts->prox_power_off);
+	input_info(true, g_ts->dev, "%s: %ld\n", __func__, g_ts->prox_power_off);
 
 	return snprintf(buf, SEC_CMD_BUF_SIZE, "%ld", g_ts->prox_power_off);
 }

@@ -42,7 +42,7 @@
 #define FW_BIN_PANEL_ID		(FW_BIN_SEC_INFO + 4)
 #define FW_BIN_VERSION		(FW_BIN_SEC_INFO + 5)
 
-static struct timeval start, end;
+static ktime_t start, end;
 const struct firmware *fw_entry = NULL;
 static size_t fw_need_write_size = 0;
 static uint8_t *fwbuf = NULL;
@@ -414,7 +414,6 @@ static int32_t nvt_read_ram_and_save_file(uint32_t addr, uint16_t len, char *nam
 	uint8_t *fbufp = NULL;
 	int32_t ret = 0;
 	struct file *fp = NULL;
-	mm_segment_t org_fs;
 
 	sprintf(file, "%s/dump_%s.bin", NVT_DUMP_PARTITION_PATH, name);
 	input_info(true, &ts->client->dev, "%s: Dump [%s] from 0x%08X to 0x%08X\n",
@@ -427,8 +426,6 @@ static int32_t nvt_read_ram_and_save_file(uint32_t addr, uint16_t len, char *nam
 		goto alloc_buf_fail;
 	}
 
-	org_fs = get_fs();
-	set_fs(KERNEL_DS);
 	fp = filp_open(file, O_RDWR | O_CREAT, 0644);
 	if (fp == NULL || IS_ERR(fp)) {
 		ret = -ENOMEM;
@@ -444,7 +441,7 @@ static int32_t nvt_read_ram_and_save_file(uint32_t addr, uint16_t len, char *nam
 	CTP_SPI_READ(ts->client, fbufp, len+1);
 
 	/* Write to file */
-	ret = vfs_write(fp, (char __user *)fbufp+1, len, &file_offset);
+	ret = kernel_write(fp, fbufp+1, len, &file_offset);
 	if (ret != len) {
 		input_info(true, &ts->client->dev, "%s: write file failed\n", __func__);
 		goto open_file_fail;
@@ -453,7 +450,6 @@ static int32_t nvt_read_ram_and_save_file(uint32_t addr, uint16_t len, char *nam
 	}
 
 open_file_fail:
-	set_fs(org_fs);
 	if (!IS_ERR_OR_NULL(fp)) {
 		filp_close(fp, NULL);
 		fp = NULL;
@@ -902,7 +898,7 @@ static int32_t nvt_download_firmware_hw_crc(void)
 	uint8_t retry = 0;
 	int32_t ret = 0;
 
-	do_gettimeofday(&start);
+	start = ktime_get();
 
 	while (1) {
 		/* bootloader reset to reset MCU */
@@ -951,7 +947,7 @@ fail:
 		}
 	}
 
-	do_gettimeofday(&end);
+	end = ktime_get();
 
 	return ret;
 }
@@ -969,7 +965,7 @@ static int32_t nvt_download_firmware(void)
 	uint8_t retry = 0;
 	int32_t ret = 0;
 
-	do_gettimeofday(&start);
+	start = ktime_get();
 
 	while (1) {
 		/*
@@ -1030,7 +1026,7 @@ fail:
 		}
 	}
 
-	do_gettimeofday(&end);
+	end = ktime_get();
 
 	return ret;
 }
@@ -1076,8 +1072,8 @@ int32_t nvt_update_firmware(const char *firmware_name)
 		goto download_fail;
 	}
 
-	input_info(true, &ts->client->dev, "%s: Update firmware success! <%ld us>\n",
-			__func__, (end.tv_sec - start.tv_sec)*1000000L + (end.tv_usec - start.tv_usec));
+	input_info(true, &ts->client->dev, "%s: Update firmware success! <%lld us>\n",
+			__func__, ktime_us_delta(end, start));
 
 	/* Get FW Info */
 	ret = nvt_get_fw_info();
@@ -1103,27 +1099,20 @@ request_firmware_fail:
 
 int nvt_ts_fw_update_from_ums(struct nvt_ts_data *ts)
 {
-	struct file *fp;
-	mm_segment_t old_fs;
-	//long fw_size, nread;
-	long nread;
+	const struct firmware *ums_fw = NULL;
 	int ret = 0;
-
-	old_fs = get_fs();
-	set_fs(KERNEL_DS);
 
 	mutex_lock(&ts->lock);
 
-	fp = filp_open(NVT_TS_DEFAULT_UMS_FW, O_RDONLY, S_IRUSR);
-	if (IS_ERR(fp)) {
+	ret = request_firmware(&ums_fw, NVT_TS_DEFAULT_UMS_FW, &ts->client->dev);
+	if (ret) {
 		input_err(true, &ts->client->dev,"%s: failed to open %s\n",
 			__func__, NVT_TS_DEFAULT_UMS_FW);
-			mutex_unlock(&ts->lock);
-			set_fs(old_fs);
-			return PTR_ERR(fp);
+		mutex_unlock(&ts->lock);
+		return ret;
 	}
 
-	fw_size = fp->f_path.dentry->d_inode->i_size;
+	fw_size = ums_fw->size;
 	if (fw_size > 0) {
 		//struct firmware tmp_fw_entry;
 		//u8 *fw_data;
@@ -1139,13 +1128,8 @@ int nvt_ts_fw_update_from_ums(struct nvt_ts_data *ts)
 			goto out;
 		}
 
-		nread = vfs_read(fp, (char __user *)fw_data, fw_size, &fp->f_pos);
-		if (nread != fw_size) {
-			input_err(true, &ts->client->dev,"%s: failed to read firmware file, nread %ld Bytes\n",
-				__func__, nread);
-			ret = -EIO;
-
-		} else {
+		memcpy(fw_data, ums_fw->data, fw_size);
+		{
 			input_info(true, &ts->client->dev,"%s: start, file path %s, size %ld Bytes\n",
 				__func__, NVT_TS_DEFAULT_UMS_FW, fw_size);
 			input_info(true, &ts->client->dev,"%s: firmware version %02X\n",
@@ -1216,8 +1200,8 @@ int nvt_ts_fw_update_from_ums(struct nvt_ts_data *ts)
 				goto download_fail;
 			}
 
-			input_info(true, &ts->client->dev,"Update firmware success! <%ld us>\n",
-					(end.tv_sec - start.tv_sec)*1000000L + (end.tv_usec - start.tv_usec));
+			input_info(true, &ts->client->dev,"Update firmware success! <%lld us>\n",
+					ktime_us_delta(end, start));
 
 			/* Get FW Info */
 			ret = nvt_get_fw_info();
@@ -1240,8 +1224,7 @@ download_fail:
 out:
 	mutex_unlock(&ts->lock);
 
-	filp_close(fp, NULL);
-	set_fs(old_fs);
+	release_firmware(ums_fw);
 
 	return ret;
 }

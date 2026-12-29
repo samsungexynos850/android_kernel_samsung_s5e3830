@@ -43,12 +43,13 @@
 #include <linux/input.h>
 #include <linux/delay.h>
 #include <linux/platform_device.h>
-#include <linux/input/synaptics_tcm.h>
+#include "synaptics_tcm.h"
 #if IS_ENABLED(CONFIG_FB)
 #include <linux/fb.h>
 #include <linux/notifier.h>
 #endif
-#include <linux/input/sec_cmd.h>
+#include "../../../sec_input/sec_input.h"
+#include "../../../sec_input/sec_cmd.h"
 #include <linux/regulator/consumer.h>
 
 #define INPUT_FEATURE_ENABLE_SETTINGS_AOT	(1 << 0) /* Double tap wakeup settings */

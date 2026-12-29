@@ -26,17 +26,18 @@
 	#include <linux/regulator/consumer.h>
 #endif
 
-#include <linux/input/sec_cmd.h>
+#include "../../../sec_input/sec_input.h"
+#include "../../../sec_input/sec_cmd.h"
 //#include <linux/sec_sysfs.h>
 
 #define HIMAX_I2C_RETRY_TIMES 10
 
 #define HIMAX_LOG_TAG "[HXTP]"
 #if IS_ENABLED(CONFIG_TOUCHSCREEN_HIMAX_HX83112A_DEBUG)
-#define D(x...) printk("[HXTP] " x)
-#define I(x...) printk("[HXTP] " x)
-#define W(x...) printk("[HXTP][WARNING] " x)
-#define E(x...) printk("[HXTP][ERROR] " x)
+#define D(x...) printk(KERN_DEBUG "[HXTP] " x)
+#define I(x...) printk(KERN_INFO "[HXTP] " x)
+#define W(x...) printk(KERN_WARNING "[HXTP][WARNING] " x)
+#define E(x...) printk(KERN_ERR "[HXTP][ERROR] " x)
 #define DIF(x...) \
 do { \
 	if (debug_flag) \

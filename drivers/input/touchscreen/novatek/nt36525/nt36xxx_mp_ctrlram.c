@@ -359,7 +359,6 @@ static int32_t nvt_save_rawdata_to_csv(int32_t *rawdata, uint8_t x_ch, uint8_t y
 	int32_t iArrayIndex = 0;
 	struct file *fp = NULL;
 	char *fbufp = NULL;
-	mm_segment_t org_fs;
 	int32_t write_ret = 0;
 	uint32_t output_len = 0;
 	loff_t pos = 0;
@@ -395,12 +394,9 @@ static int32_t nvt_save_rawdata_to_csv(int32_t *rawdata, uint8_t x_ch, uint8_t y
 	sprintf(fbufp + y_ch * x_ch * 7 + y_ch * 2 + Key_Channel * 7, "\r\n");
 #endif /* #if TOUCH_KEY_NUM > 0 */
 
-	org_fs = get_fs();
-	set_fs(KERNEL_DS);
 	fp = filp_open(file_path, O_RDWR | O_CREAT, 0644);
 	if (fp == NULL || IS_ERR(fp)) {
 		input_err(true, &ts->client->dev, "%s: open %s failed\n", __func__, file_path);
-		set_fs(org_fs);
 		if (fbufp) {
 			kfree(fbufp);
 			fbufp = NULL;
@@ -414,10 +410,9 @@ static int32_t nvt_save_rawdata_to_csv(int32_t *rawdata, uint8_t x_ch, uint8_t y
 	output_len = y_ch * x_ch * 7 + y_ch * 2;
 #endif /* #if TOUCH_KEY_NUM > 0 */
 	pos = offset;
-	write_ret = vfs_write(fp, (char __user *)fbufp, output_len, &pos);
+	write_ret = kernel_write(fp, fbufp, output_len, &pos);
 	if (write_ret <= 0) {
 		input_err(true, &ts->client->dev, "%s: write %s failed\n", __func__, file_path);
-		set_fs(org_fs);
 		if (fp) {
 			filp_close(fp, NULL);
 			fp = NULL;
@@ -429,7 +424,6 @@ static int32_t nvt_save_rawdata_to_csv(int32_t *rawdata, uint8_t x_ch, uint8_t y
 		return -1;
 	}
 
-	set_fs(org_fs);
 	if (fp) {
 		filp_close(fp, NULL);
 		fp = NULL;
@@ -1350,12 +1344,11 @@ static int32_t nvt_selftest_open(struct inode *inode, struct file *file)
 	return seq_open(file, &nvt_selftest_seq_ops);
 }
 
-static const struct file_operations nvt_selftest_fops = {
-	.owner = THIS_MODULE,
-	.open = nvt_selftest_open,
-	.read = seq_read,
-	.llseek = seq_lseek,
-	.release = seq_release,
+static const struct proc_ops nvt_selftest_fops = {
+	.proc_open = nvt_selftest_open,
+	.proc_read = seq_read,
+	.proc_lseek = seq_lseek,
+	.proc_release = seq_release,
 };
 
 #if IS_ENABLED(CONFIG_OF)

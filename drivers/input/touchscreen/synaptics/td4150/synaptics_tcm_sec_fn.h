@@ -39,7 +39,9 @@
 
 #include <linux/vmalloc.h>
 #include <linux/uaccess.h>
+#if IS_ENABLED(CONFIG_SPU_VERIFY)
 #include <linux/spu-verify.h>
+#endif
 
 #define TEST_MODE_MIN_MAX		false
 #define TEST_MODE_ALL_NODE		true

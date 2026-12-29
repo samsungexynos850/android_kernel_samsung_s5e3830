@@ -250,9 +250,8 @@ static ssize_t himax_self_test_read(struct file *file, char *buf,
 	return ret;
 }
 
-static struct file_operations himax_proc_self_test_ops = {
-	.owner = THIS_MODULE,
-	.read = himax_self_test_read,
+static struct proc_ops himax_proc_self_test_ops = {
+	.proc_read = himax_self_test_read,
 };
 
 #ifdef HX_HIGH_SENSE
@@ -310,10 +309,9 @@ static ssize_t himax_HSEN_write(struct file *file, const char *buff,
 	return len;
 }
 
-static struct file_operations himax_proc_HSEN_ops = {
-	.owner = THIS_MODULE,
-	.read = himax_HSEN_read,
-	.write = himax_HSEN_write,
+static struct proc_ops himax_proc_HSEN_ops = {
+	.proc_read = himax_HSEN_read,
+	.proc_write = himax_HSEN_write,
 };
 #endif
 
@@ -373,10 +371,9 @@ static ssize_t himax_SMWP_write(struct file *file, const char *buff,
 	return len;
 }
 
-static struct file_operations himax_proc_SMWP_ops = {
-	.owner = THIS_MODULE,
-	.read = himax_SMWP_read,
-	.write = himax_SMWP_write,
+static struct proc_ops himax_proc_SMWP_ops = {
+	.proc_read = himax_SMWP_read,
+	.proc_write = himax_SMWP_write,
 };
 
 static ssize_t himax_GESTURE_read(struct file *file, char *buf,
@@ -454,10 +451,9 @@ static ssize_t himax_GESTURE_write(struct file *file, const char *buff,
 	return len;
 }
 
-static struct file_operations himax_proc_Gesture_ops = {
-	.owner = THIS_MODULE,
-	.read = himax_GESTURE_read,
-	.write = himax_GESTURE_write,
+static struct proc_ops himax_proc_Gesture_ops = {
+	.proc_read = himax_GESTURE_read,
+	.proc_write = himax_GESTURE_write,
 };
 
 #ifdef HX_P_SENSOR
@@ -522,10 +518,9 @@ static ssize_t himax_psensor_write(struct file *file, const char *buff,
 	return len;
 }
 
-static struct file_operations himax_proc_psensor_ops = {
-	.owner = THIS_MODULE,
-	.read = himax_psensor_read,
-	.write = himax_psensor_write,
+static struct proc_ops himax_proc_psensor_ops = {
+	.proc_read = himax_psensor_read,
+	.proc_write = himax_psensor_write,
 };
 #endif
 #endif
@@ -2556,7 +2551,7 @@ int himax_report_data(struct himax_ts_data *ts, int ts_path, int ts_status)
 #endif
 #ifdef HX_SMART_WAKEUP
 	} else if (ts_path == HX_REPORT_SMWP_EVENT) {
-		__pm_wakeup_event(&ts->ts_SMWP_wake_lock, TS_WAKE_LOCK_TIMEOUT);
+		__pm_wakeup_event(ts->ts_SMWP_wake_lock, TS_WAKE_LOCK_TIMEOUT);
 		himax_wake_event_report();
 #endif
 	} else {
@@ -2613,7 +2608,7 @@ void himax_ts_work(struct himax_ts_data *ts)
 	}
 
 	if (atomic_read(&ts->suspend_mode) == HIMAX_STATE_LPM) {
-		wake_lock_timeout(&ts->wakelock, msecs_to_jiffies(500));
+		__pm_wakeup_event(ts->wakelock, 500);
 
 		/* waiting for blsp block resuming, if not occurs spi error */
 		ret = wait_for_completion_interruptible_timeout(&ts->resume_done, msecs_to_jiffies(500));
@@ -2873,7 +2868,7 @@ int himax_chip_common_init(void)
 	}
 #endif
 
-	wake_lock_init(&ts->wakelock, WAKE_LOCK_SUSPEND, "tsp_wakelock");
+	ts->wakelock = wakeup_source_register(NULL, "tsp_wakelock");
 	init_completion(&ts->resume_done);
 	complete_all(&ts->resume_done);
 
@@ -3009,7 +3004,7 @@ FW_force_upgrade:
 
 #ifdef HX_SMART_WAKEUP
 	ts->SMWP_enable = 0;
-	wakeup_source_init(&ts->ts_SMWP_wake_lock, HIMAX_common_NAME);
+	ts->ts_SMWP_wake_lock = wakeup_source_register(NULL, HIMAX_common_NAME);
 #endif
 #ifdef HX_HIGH_SENSE
 	ts->HSEN_enable = 0;
@@ -3081,7 +3076,7 @@ err_creat_proc_file_failed:
 #endif
 err_report_data_init_failed:
 #ifdef HX_SMART_WAKEUP
-	wakeup_source_trash(&ts->ts_SMWP_wake_lock);
+	wakeup_source_unregister(ts->ts_SMWP_wake_lock);
 #endif
 #if IS_ENABLED(CONFIG_FB)
 	cancel_delayed_work_sync(&ts->work_att);
@@ -3099,7 +3094,7 @@ err_detect_failed:
 err_update_wq_failed:
 #endif
 error_ic_detect_failed:
-	wake_lock_destroy(&ts->wakelock);
+	wakeup_source_unregister(ts->wakelock);
 	if (gpio_is_valid(pdata->gpio_irq)) {
 		gpio_free(pdata->gpio_irq);
 	}
@@ -3144,7 +3139,7 @@ void himax_chip_common_deinit(void)
 		destroy_workqueue(ts->himax_wq);
 	}
 #ifdef HX_SMART_WAKEUP
-	wakeup_source_trash(&ts->ts_SMWP_wake_lock);
+	wakeup_source_unregister(ts->ts_SMWP_wake_lock);
 #endif
 #if IS_ENABLED(CONFIG_FB)
 	if (fb_unregister_client(&ts->fb_notif))
@@ -3170,6 +3165,7 @@ void himax_chip_common_deinit(void)
 		gpio_free(ts->pdata->gpio_reset);
 #endif
 
+	wakeup_source_unregister(ts->wakelock);
 	kfree(hx_touch_data);
 	kfree(ic_data);
 	kfree(ts->pdata);

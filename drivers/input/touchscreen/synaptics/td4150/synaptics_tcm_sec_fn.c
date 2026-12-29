@@ -36,8 +36,8 @@
 
 #include "synaptics_tcm_sec_fn.h"
 
-#define TSP_PATH_EXTERNAL_FW		"/sdcard/Firmware/TSP/tsp.bin"
-#define TSP_PATH_EXTERNAL_FW_SIGNED	"/sdcard/Firmware/TSP/tsp_signed.bin"
+#define TSP_PATH_EXTERNAL_FW		"tsp.bin"
+#define TSP_PATH_EXTERNAL_FW_SIGNED	"tsp_signed.bin"
 #define TSP_PATH_SPU_FW_SIGNED		"/spu/TSP/ffu_tsp.bin"
 
 enum {
@@ -78,118 +78,54 @@ out:
 	tcm_hcd->tsp_dump_lock = false;
 }
 
-extern int long spu_firmware_signature_verify(const char* fw_name, const u8* fw_data, const long fw_size);
-
-static int sec_fn_load_fw(struct syna_tcm_hcd *tcm_hcd,  bool signing, const char *file_path)
+static int sec_fn_load_fw(struct syna_tcm_hcd *tcm_hcd, bool signing, const char *file_path)
 {
-	struct file *fp;
-	mm_segment_t old_fs;
-	int fw_size, nread;
-	int error = 0;
-	unsigned char *fw_data;
-	size_t spu_fw_size;
-	size_t spu_ret = 0;
+	const struct firmware *fw_entry = NULL;
+	long fw_size;
+	int error;
 
-	old_fs = get_fs();
-	set_fs(KERNEL_DS);
-
-	fp = filp_open(file_path, O_RDONLY, S_IRUSR);
-	if (IS_ERR(fp)) {
+	error = request_firmware(&fw_entry, file_path, tcm_hcd->pdev->dev.parent);
+	if (error) {
 		input_err(true, tcm_hcd->pdev->dev.parent,
-			"%s: failed to open %s\n", __func__,file_path);
-		set_fs(old_fs);
+			"%s: failed to open %s, error=%d\n", __func__, file_path, error);
 		return error;
 	}
 
-	fw_size = fp->f_path.dentry->d_inode->i_size;
+	fw_size = fw_entry->size;
+	input_info(true, tcm_hcd->pdev->dev.parent,
+		"%s: start, file path %s, size %ld Bytes\n", __func__, file_path, fw_size);
 
 	if (signing) {
+		long spu_ret = -EOPNOTSUPP;
+
+#if IS_ENABLED(CONFIG_SPU_VERIFY)
 		/* name 3, digest 32, signature 512 */
-		spu_fw_size = fw_size;
 		fw_size -= SPU_METADATA_SIZE(TSP);
-	}
-
-	if (fw_size > 0) {
-		fw_data = vzalloc(fw_size);
-		if (!fw_data) {
-			input_err(true, tcm_hcd->pdev->dev.parent, "%s: failed to alloc mem\n", __func__);
-			error = -ENOMEM;
-			goto open_err;
-		}
-
-		if (signing) {
-			unsigned char *spu_fw_data;
-
-			spu_fw_data = vzalloc(spu_fw_size);
-			if (!spu_fw_data) {
-				input_err(true, tcm_hcd->pdev->dev.parent, "%s: failed to alloc mem for spu\n", __func__);
-				error = -ENOMEM;
-				vfree(fw_data);
-				goto open_err;
-			}			
-			nread = vfs_read(fp, (char __user *)spu_fw_data, spu_fw_size, &fp->f_pos);
-
-			input_info(true, tcm_hcd->pdev->dev.parent,
-				"%s: start, file path %s, size %ld Bytes\n", __func__, file_path, spu_fw_size);
-
-			if (nread != spu_fw_size) {
-				input_err(true, tcm_hcd->pdev->dev.parent,
-					"%s: failed to read firmware file, nread %u Bytes\n",
-					__func__, nread);
-				error = -EIO;
-				vfree(fw_data);
-				vfree(spu_fw_data);
-				goto open_err;
-			}
-			spu_ret = spu_firmware_signature_verify("TSP", spu_fw_data, spu_fw_size);
-			if (spu_ret != fw_size) {
-				input_err(true, tcm_hcd->pdev->dev.parent, "%s: signature verify failed, %zu\n",
-						__func__, spu_ret);
-				error = -EINVAL;
-				vfree(spu_fw_data);
-				vfree(fw_data);
-				goto open_err;
-			}
-
-			memcpy(fw_data, spu_fw_data, fw_size);
-			vfree(spu_fw_data);
-		} else {
-			nread = vfs_read(fp, (char __user *)fw_data,
-				fw_size, &fp->f_pos);
-
-			input_info(true, tcm_hcd->pdev->dev.parent,
-				"%s: start, file path %s, size %ld Bytes\n", __func__, file_path, fw_size);
-
-			if (nread != fw_size) {
-				input_err(true, tcm_hcd->pdev->dev.parent,
-					"%s: failed to read firmware file, nread %u Bytes\n",
-					__func__, nread);
-				error = -EIO;
-				vfree(fw_data);
-				goto open_err;
-			}
-		}
-
-		if (tcm_hcd->image)
-			vfree(tcm_hcd->image);
-
-		tcm_hcd->image = vzalloc(fw_size);
-		if (!tcm_hcd->image) {
+		spu_ret = spu_firmware_signature_verify("TSP", fw_entry->data, fw_entry->size);
+#endif
+		if (spu_ret != fw_size) {
 			input_err(true, tcm_hcd->pdev->dev.parent,
-				"%s: failed to alloc tcm_hcd->image mem\n", __func__);
-			error = -ENOMEM;
-			vfree(fw_data);
-			goto open_err;
+				"%s: signature verify failed, %ld\n", __func__, spu_ret);
+			error = -EINVAL;
+			goto out;
 		}
-
-		memcpy(tcm_hcd->image, fw_data, fw_size);
-
-		vfree(fw_data);
 	}
 
-open_err:
-	filp_close(fp, current->files);
-	set_fs(old_fs);
+	if (fw_size <= 0) {
+		error = -EINVAL;
+		goto out;
+	}
+
+	vfree(tcm_hcd->image);
+	tcm_hcd->image = vzalloc(fw_size);
+	if (!tcm_hcd->image) {
+		error = -ENOMEM;
+		goto out;
+	}
+	memcpy(tcm_hcd->image, fw_entry->data, fw_size);
+
+out:
+	release_firmware(fw_entry);
 	return error;
 }
 
@@ -676,7 +612,7 @@ static ssize_t sensitivity_mode_show(struct device *dev,
 
 	input_info(true, tcm_hcd->pdev->dev.parent, "%s: sensitivity mode : %s\n", __func__, buff);
 
-	return snprintf(buf, SEC_CMD_BUF_SIZE, buff);
+	return snprintf(buf, SEC_CMD_BUF_SIZE, "%s", buff);
 }
 
 static ssize_t sensitivity_mode_store(struct device *dev,

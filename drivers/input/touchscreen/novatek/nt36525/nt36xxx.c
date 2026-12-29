@@ -911,11 +911,10 @@ static int32_t nvt_flash_close(struct inode *inode, struct file *file)
 	return 0;
 }
 
-static const struct file_operations nvt_flash_fops = {
-	.owner = THIS_MODULE,
-	.open = nvt_flash_open,
-	.release = nvt_flash_close,
-	.read = nvt_flash_read,
+static const struct proc_ops nvt_flash_fops = {
+	.proc_open = nvt_flash_open,
+	.proc_release = nvt_flash_close,
+	.proc_read = nvt_flash_read,
 };
 
 /*******************************************************
@@ -2009,19 +2008,24 @@ static int32_t nvt_ts_probe(struct spi_device *client)
 		return -ENOMEM;
 	}
 
-	if (client->dev.of_node) {
-		platdata = devm_kzalloc(&client->dev,sizeof(struct nvt_ts_platdata), GFP_KERNEL);
-		if (!platdata) {
-			input_err(true, &client->dev,"%s: Failed to allocate platform data\n", __func__);
-			goto err_parse_dt_failed;
-		}
+	if (!client->dev.of_node) {
+		input_err(true, &client->dev,"%s: No device tree node\n", __func__);
+		ret = -ENODEV;
+		goto err_parse_dt_failed;
+	}
 
-		client->dev.platform_data = platdata;
-		ret = nvt_parse_dt(&client->dev);
-		if (ret < 0) {
-			input_err(true, &client->dev,"%s: Failed to parse dt(%d)\n", __func__, ret);
-			goto err_parse_dt_failed;
-		}
+	platdata = devm_kzalloc(&client->dev,sizeof(struct nvt_ts_platdata), GFP_KERNEL);
+	if (!platdata) {
+		input_err(true, &client->dev,"%s: Failed to allocate platform data\n", __func__);
+		ret = -ENOMEM;
+		goto err_parse_dt_failed;
+	}
+
+	client->dev.platform_data = platdata;
+	ret = nvt_parse_dt(&client->dev);
+	if (ret < 0) {
+		input_err(true, &client->dev,"%s: Failed to parse dt(%d)\n", __func__, ret);
+		goto err_parse_dt_failed;
 	}
 
 	//---request and config GPIOs---
@@ -2940,3 +2944,4 @@ module_exit(nvt_driver_exit);
 
 MODULE_DESCRIPTION("Novatek Touchscreen Driver");
 MODULE_LICENSE("GPL");
+MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);

@@ -56,7 +56,7 @@ int g_min_mutual = 0xFFFF;
 int g_max_self = 0;
 int g_min_self = 0xFFFF;
 
-struct timespec timeStart, timeEnd, timeDelta;
+static ktime_t timeStart, timeEnd;
 int g_switch_mode = 0;
 /* =============================================================================================================
 
@@ -100,9 +100,8 @@ static ssize_t himax_CRC_test_read(struct file *file, char *buf,
 	return ret;
 }
 
-static struct file_operations himax_proc_CRC_test_ops = {
-	.owner = THIS_MODULE,
-	.read = himax_CRC_test_read,
+static struct proc_ops himax_proc_CRC_test_ops = {
+	.proc_read = himax_CRC_test_read,
 };
 
 static ssize_t himax_vendor_read(struct file *file, char *buf,
@@ -196,9 +195,8 @@ static ssize_t himax_vendor_read(struct file *file, char *buf,
 	return ret;
 }
 
-static struct file_operations himax_proc_vendor_ops = {
-	.owner = THIS_MODULE,
-	.read = himax_vendor_read,
+static struct proc_ops himax_proc_vendor_ops = {
+	.proc_read = himax_vendor_read,
 };
 
 static ssize_t himax_attn_read(struct file *file, char *buf,
@@ -228,9 +226,8 @@ static ssize_t himax_attn_read(struct file *file, char *buf,
 	return ret;
 }
 
-static struct file_operations himax_proc_attn_ops = {
-	.owner = THIS_MODULE,
-	.read = himax_attn_read,
+static struct proc_ops himax_proc_attn_ops = {
+	.proc_read = himax_attn_read,
 };
 
 static ssize_t himax_int_en_read(struct file *file, char *buf,
@@ -299,10 +296,9 @@ static ssize_t himax_int_en_write(struct file *file, const char *buff,
 	return len;
 }
 
-static struct file_operations himax_proc_int_en_ops = {
-	.owner = THIS_MODULE,
-	.read = himax_int_en_read,
-	.write = himax_int_en_write,
+static struct proc_ops himax_proc_int_en_ops = {
+	.proc_read = himax_int_en_read,
+	.proc_write = himax_int_en_write,
 };
 
 static ssize_t himax_layout_read(struct file *file, char *buf,
@@ -401,10 +397,9 @@ static ssize_t himax_layout_write(struct file *file, const char *buff,
 	return len;
 }
 
-static struct file_operations himax_proc_layout_ops = {
-	.owner = THIS_MODULE,
-	.read = himax_layout_read,
-	.write = himax_layout_write,
+static struct proc_ops himax_proc_layout_ops = {
+	.proc_read = himax_layout_read,
+	.proc_write = himax_layout_write,
 };
 
 static ssize_t himax_debug_level_read(struct file *file, char *buf,
@@ -507,10 +502,9 @@ END_FUNC:
 	return len;
 }
 
-static struct file_operations himax_proc_debug_level_ops = {
-	.owner = THIS_MODULE,
-	.read = himax_debug_level_read,
-	.write = himax_debug_level_write,
+static struct proc_ops himax_proc_debug_level_ops = {
+	.proc_read = himax_debug_level_read,
+	.proc_write = himax_debug_level_write,
 };
 
 static ssize_t himax_proc_register_read(struct file *file, char *buf,
@@ -696,10 +690,9 @@ static ssize_t himax_proc_register_write(struct file *file, const char *buff,
 	return len;
 }
 
-static struct file_operations himax_proc_register_ops = {
-	.owner = THIS_MODULE,
-	.read = himax_proc_register_read,
-	.write = himax_proc_register_write,
+static struct proc_ops himax_proc_register_ops = {
+	.proc_read = himax_proc_register_read,
+	.proc_write = himax_proc_register_write,
 };
 
 int32_t *getMutualBuffer(void)
@@ -907,19 +900,12 @@ void himax_log_touch_event(struct himax_ts_data *ts, int start)
 void himax_log_touch_int_devation(int touched)
 {
 	if (touched == HX_FINGER_ON) {
-		getnstimeofday(&timeStart);
-		/*  input_info(true, ts->dev, " Irq start time = %ld.%06ld s\n",
-		timeStart.tv_sec, timeStart.tv_nsec/1000); */
+		timeStart = ktime_get();
 	} else if (touched == HX_FINGER_LEAVE) {
-		getnstimeofday(&timeEnd);
-		timeDelta.tv_nsec =
-			(timeEnd.tv_sec * 1000000000 + timeEnd.tv_nsec) -
-			(timeStart.tv_sec * 1000000000 + timeStart.tv_nsec);
-/*  input_info(true, ts->dev, "Irq finish time = %ld.%06ld s\n",
-timeEnd.tv_sec, timeEnd.tv_nsec/1000);*/
+		timeEnd = ktime_get();
 		input_info(true, g_ts->dev,
-				"%s Touch latency = %ld us\n", HIMAX_LOG_TAG,
-				timeDelta.tv_nsec / 1000);
+				"%s Touch latency = %lld us\n", HIMAX_LOG_TAG,
+				ktime_us_delta(timeEnd, timeStart));
 	} else {
 		input_info(true, g_ts->dev,
 				"%s %s : wrong input!\n", HIMAX_LOG_TAG, __func__);
@@ -1027,9 +1013,8 @@ void himax_get_self_edge(void)
 }
 
 /* print first step which is row */
-static struct file_operations himax_proc_diag_arrange_ops = {
-	.owner = THIS_MODULE,
-	.write = himax_diag_arrange_write,
+static struct proc_ops himax_proc_diag_arrange_ops = {
+	.proc_write = himax_diag_arrange_write,
 };
 
 static void print_state_info(struct seq_file *s)
@@ -1385,7 +1370,7 @@ bool himax_ts_diag_func(void)
 /* 1:common dsram,2:100 frame Max,3:N-(N-1)frame */
 	int dsram_type = 0;
 	char temp_buf[20];
-	char write_buf[total_size * 3];
+	char *write_buf;
 	int retry = 10;
 
 	mutual_data = NULL;
@@ -1399,7 +1384,6 @@ bool himax_ts_diag_func(void)
 	if (info_data == NULL)
 		return false;
 
-	memset(write_buf, '\0', sizeof(write_buf));
 	memset(info_data, 0, total_size * sizeof(uint8_t));
 	dsram_type = ts->diag_cmd / 10;
 	input_info(true, ts->dev, "%s %s:Entering ts->diag_cmd=%d!\n",
@@ -1536,8 +1520,12 @@ bool himax_ts_diag_func(void)
 			input_info(true, ts->dev,
 					"%s %s create file and ready to write\n",
 					HIMAX_LOG_TAG, __func__);
-			diag_sram_fn->f_op->write(diag_sram_fn, write_buf,
-						sizeof(write_buf), &diag_sram_fn->f_pos);
+			write_buf = kzalloc(total_size * 3, GFP_KERNEL);
+			if (write_buf) {
+				kernel_write(diag_sram_fn, write_buf,
+						total_size * 3, &diag_sram_fn->f_pos);
+				kfree(write_buf);
+			}
 			write_counter++;
 
 			if (write_counter < write_max_count) {
@@ -1558,7 +1546,6 @@ static ssize_t himax_diag_write(struct file *filp, const char __user * buff,
 {
 	struct himax_ts_data *ts = g_ts;
 	char messages[80] = { 0 };
-	struct filename *vts_name;
 	uint8_t command[2] = { 0x00, 0x00 };
 	uint8_t receive[1];
 /* 0: common , other: dsram*/
@@ -1668,21 +1655,15 @@ static ssize_t himax_diag_write(struct file *filp, const char __user * buff,
 		if (storage_type == 4) {
 			switch (rawdata_type) {
 			case 1:
-				vts_name = getname_kernel(IIR_DUMP_FILE);
-				diag_sram_fn =
-					file_open_name(vts_name, O_CREAT | O_WRONLY, 0);
+				diag_sram_fn = filp_open(IIR_DUMP_FILE, O_CREAT | O_WRONLY, 0);
 				break;
 
 			case 2:
-				vts_name = getname_kernel(DC_DUMP_FILE);
-				diag_sram_fn =
-					file_open_name(vts_name, O_CREAT | O_WRONLY, 0);
+				diag_sram_fn = filp_open(DC_DUMP_FILE, O_CREAT | O_WRONLY, 0);
 				break;
 
 			case 3:
-				vts_name = getname_kernel(BANK_DUMP_FILE);
-				diag_sram_fn =
-					file_open_name(vts_name, O_CREAT | O_WRONLY, 0);
+				diag_sram_fn = filp_open(BANK_DUMP_FILE, O_CREAT | O_WRONLY, 0);
 				break;
 
 			default:
@@ -1777,11 +1758,10 @@ static ssize_t himax_diag_write(struct file *filp, const char __user * buff,
 	return len;
 }
 
-static struct file_operations himax_proc_diag_ops = {
-	.owner = THIS_MODULE,
-	.open = himax_diag_proc_open,
-	.read = seq_read,
-	.write = himax_diag_write,
+static struct proc_ops himax_proc_diag_ops = {
+	.proc_open = himax_diag_proc_open,
+	.proc_read = seq_read,
+	.proc_write = himax_diag_write,
 };
 
 static ssize_t himax_reset_write(struct file *file, const char *buff,
@@ -1816,9 +1796,8 @@ static ssize_t himax_reset_write(struct file *file, const char *buff,
 	return len;
 }
 
-static struct file_operations himax_proc_reset_ops = {
-	.owner = THIS_MODULE,
-	.write = himax_reset_write,
+static struct proc_ops himax_proc_reset_ops = {
+	.proc_write = himax_reset_write,
 };
 
 static ssize_t himax_debug_read(struct file *file, char *buf,
@@ -2317,10 +2296,9 @@ ENDFUCTION:
 	return len;
 }
 
-static struct file_operations himax_proc_debug_ops = {
-	.owner = THIS_MODULE,
-	.read = himax_debug_read,
-	.write = himax_debug_write,
+static struct proc_ops himax_proc_debug_ops = {
+	.proc_read = himax_debug_read,
+	.proc_write = himax_debug_write,
 };
 
 static ssize_t himax_proc_FW_debug_read(struct file *file, char *buf,
@@ -2383,9 +2361,8 @@ static ssize_t himax_proc_FW_debug_read(struct file *file, char *buf,
 	return ret;
 }
 
-static struct file_operations himax_proc_fw_debug_ops = {
-	.owner = THIS_MODULE,
-	.read = himax_proc_FW_debug_read,
+static struct proc_ops himax_proc_fw_debug_ops = {
+	.proc_read = himax_proc_FW_debug_read,
 };
 
 static ssize_t himax_proc_DD_debug_read(struct file *file, char *buf,
@@ -2480,10 +2457,9 @@ static ssize_t himax_proc_DD_debug_write(struct file *file, const char *buff,
 	return len;
 }
 
-static struct file_operations himax_proc_dd_debug_ops = {
-	.owner = THIS_MODULE,
-	.read = himax_proc_DD_debug_read,
-	.write = himax_proc_DD_debug_write,
+static struct proc_ops himax_proc_dd_debug_ops = {
+	.proc_read = himax_proc_DD_debug_read,
+	.proc_write = himax_proc_DD_debug_write,
 };
 
 void setFlashBuffer(void)
@@ -2631,11 +2607,10 @@ static int himax_flash_dump_proc_open(struct inode *inode, struct file *file)
 	return seq_open(file, &himax_flash_dump_seq_ops);
 };
 
-static struct file_operations himax_proc_flash_ops = {
-	.owner = THIS_MODULE,
-	.open = himax_flash_dump_proc_open,
-	.read = seq_read,
-	.write = himax_proc_flash_write,
+static struct proc_ops himax_proc_flash_ops = {
+	.proc_open = himax_flash_dump_proc_open,
+	.proc_read = seq_read,
+	.proc_write = himax_proc_flash_write,
 };
 
 void himax_ts_flash_func(void)
@@ -2661,15 +2636,13 @@ void himax_ts_flash_func(void)
 
 	if (flash_command == 2) {
 		struct file *fn;
-		struct filename *vts_name;
-		vts_name = getname_kernel(FLASH_DUMP_FILE);
-		fn = file_open_name(vts_name, O_CREAT | O_WRONLY, 0);
+		fn = filp_open(FLASH_DUMP_FILE, O_CREAT | O_WRONLY, 0);
 
 		if (!IS_ERR(fn)) {
 			input_info(true, g_ts->dev,
 					"%s %s create file and ready to write\n",
 					HIMAX_LOG_TAG, __func__);
-			fn->f_op->write(fn, flash_buffer,
+			kernel_write(fn, flash_buffer,
 					Flash_Size * sizeof(uint8_t),
 					&fn->f_pos);
 			filp_close(fn, NULL);
@@ -2727,9 +2700,8 @@ static ssize_t himax_sense_on_off_write(struct file *file, const char *buff,
 	return len;
 }
 
-static struct file_operations himax_proc_sense_on_off_ops = {
-	.owner = THIS_MODULE,
-	.write = himax_sense_on_off_write,
+static struct proc_ops himax_proc_sense_on_off_ops = {
+	.proc_write = himax_sense_on_off_write,
 };
 
 #ifdef HX_ESD_RECOVERY
@@ -2791,10 +2763,9 @@ static ssize_t himax_esd_cnt_write(struct file *file, const char *buff,
 	return len;
 }
 
-static struct file_operations himax_proc_esd_cnt_ops = {
-	.owner = THIS_MODULE,
-	.read = himax_esd_cnt_read,
-	.write = himax_esd_cnt_write,
+static struct proc_ops himax_proc_esd_cnt_ops = {
+	.proc_read = himax_esd_cnt_read,
+	.proc_write = himax_esd_cnt_write,
 };
 #endif
 
@@ -2944,10 +2915,9 @@ static ssize_t himax_proc_guest_info_write(struct file *file, const char *buff,
 	return len;
 }
 
-static struct file_operations himax_proc_guest_info_ops = {
-	.owner = THIS_MODULE,
-	.read = himax_proc_guest_info_read,
-	.write = himax_proc_guest_info_write,
+static struct proc_ops himax_proc_guest_info_ops = {
+	.proc_read = himax_proc_guest_info_read,
+	.proc_write = himax_proc_guest_info_write,
 };
 #endif
 static void himax_himax_data_init(void)
