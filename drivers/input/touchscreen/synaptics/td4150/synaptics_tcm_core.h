@@ -44,7 +44,7 @@
 #include <linux/delay.h>
 #include <linux/platform_device.h>
 #include <linux/input/synaptics_tcm.h>
-#ifdef CONFIG_FB
+#if IS_ENABLED(CONFIG_FB)
 #include <linux/fb.h>
 #include <linux/notifier.h>
 #endif
@@ -518,7 +518,7 @@ struct syna_tcm_hcd {
 	struct task_struct *notifier_thread;
 	struct delayed_work	work_print_info;
 	struct delayed_work work_read_info;
-#ifdef CONFIG_FB
+#if IS_ENABLED(CONFIG_FB)
 	struct notifier_block fb_notifier;
 #endif
 	struct syna_tcm_buffer in;
@@ -641,6 +641,9 @@ int touch_resume(struct syna_tcm_hcd *tcm_hcd);
 int sec_fn_init(struct syna_tcm_hcd *tcm_hcd);
 void sec_fn_remove(struct syna_tcm_hcd *tcm_hcd);
 void sec_run_rawdata(struct syna_tcm_hcd *tcm_hcd);
+int zeroflash_module_init(void);
+int device_module_init(void);
+int testing_module_init(void);
 int zeroflash_init(struct syna_tcm_hcd *tcm_hcd);
 int zeroflash_remove(struct syna_tcm_hcd *tcm_hcd);
 int syna_tcm_power_ctrl(struct syna_tcm_hcd *tcm_hcd, bool on);
@@ -791,7 +794,7 @@ static inline unsigned int ceil_div(unsigned int dividend, unsigned divisor)
 	return (dividend + divisor - 1) / divisor;
 }
 
-#if defined(CONFIG_EXYNOS_DPU30)
+#if IS_ENABLED(CONFIG_EXYNOS_DPU30)
 int get_lcd_info(char *arg);
 #endif
 

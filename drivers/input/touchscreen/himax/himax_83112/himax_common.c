@@ -70,7 +70,7 @@ uint8_t g_hx_ic_dt_num = 0;
 struct himax_chip_detect *g_core_chip_dt = NULL;
 
 #define HIMAX_PROC_TOUCH_FOLDER 	"android_touch"
-#if defined(CONFIG_TOUCHSCREEN_HIMAX_DEBUG) && !defined(CONFIG_SAMSUNG_PRODUCT_SHIP)
+#if IS_ENABLED(CONFIG_TOUCHSCREEN_HIMAX_HX83112A_DEBUG) && !IS_ENABLED(CONFIG_SAMSUNG_PRODUCT_SHIP)
 extern int himax_debug_init(void);
 extern int himax_debug_remove(void);
 #endif
@@ -134,10 +134,10 @@ static int probe_fail_flag;
 bool USB_detect_flag;
 #endif
 
-#if defined(CONFIG_FB)
+#if IS_ENABLED(CONFIG_FB)
 int fb_notifier_callback(struct notifier_block *self,
 				unsigned long event, void *data);
-#elif defined(CONFIG_HAS_EARLYSUSPEND)
+#elif IS_ENABLED(CONFIG_HAS_EARLYSUSPEND)
 static void himax_ts_early_suspend(struct early_suspend *h);
 static void himax_ts_late_resume(struct early_suspend *h);
 #endif
@@ -174,7 +174,7 @@ uint8_t HX_SMWP_EN = 0;
 struct proc_dir_entry *himax_proc_psensor_file = NULL;
 #endif
 #endif
-#if defined(HX_SMART_WAKEUP) || defined(CONFIG_TOUCHSCREEN_HIMAX_INSPECT)
+#if defined(HX_SMART_WAKEUP) || IS_ENABLED(CONFIG_TOUCHSCREEN_HIMAX_HX83112A_INSPECT)
 bool FAKE_POWER_KEY_SEND = true;
 #endif
 
@@ -530,7 +530,7 @@ static struct file_operations himax_proc_psensor_ops = {
 #endif
 #endif
 
-#ifdef CONFIG_TOUCHSCREEN_HIMAX_INSPECT
+#if IS_ENABLED(CONFIG_TOUCHSCREEN_HIMAX_HX83112A_INSPECT)
 extern void (*fp_himax_self_test_init) (void);
 #endif
 
@@ -544,7 +544,7 @@ int himax_common_proc_init(void)
 				HIMAX_LOG_TAG, __func__);
 		return -ENOMEM;
 	}
-#ifdef CONFIG_TOUCHSCREEN_HIMAX_INSPECT
+#if IS_ENABLED(CONFIG_TOUCHSCREEN_HIMAX_HX83112A_INSPECT)
 	if (fp_himax_self_test_init != NULL)
 		fp_himax_self_test_init();
 #endif
@@ -936,7 +936,7 @@ static void himax_esd_hw_reset(void)
 	}
 	g_core_fp.fp_reload_disable(0);
 	g_core_fp.fp_sense_on(0x00);
-#if defined(CONFIG_SEC_FACTORY)
+#if IS_ENABLED(CONFIG_SEC_FACTORY)
 	g_core_fp.set_bending_algo_for_factory(FW_SET_FACTORY_ON);
 #endif
 	himax_report_all_leave_event(g_ts);
@@ -1110,7 +1110,7 @@ static void himax_wake_event_report(void)
 		input_report_key(g_ts->input_dev, KEY_EVENT, 0);
 		input_sync(g_ts->input_dev);
 
-#if !defined(CONFIG_SAMSUNG_PRODUCT_SHIP)
+#if !IS_ENABLED(CONFIG_SAMSUNG_PRODUCT_SHIP)
 		input_info(true, g_ts->dev, "%s : SMART WAKEUP KEY event %d : press & release\n",
 						__func__, KEY_EVENT);
 #else
@@ -1400,7 +1400,7 @@ void hx_log_touch_event(struct himax_ts_data *ts)
 			ma = mi = ts->pre_finger_data[loop_i][2];
 #endif
 			location_detect(ts, loc, x, y);
-#ifndef CONFIG_SAMSUNG_PRODUCT_SHIP
+#if !IS_ENABLED(CONFIG_SAMSUNG_PRODUCT_SHIP)
 			input_info(true, ts->dev,
 				"[P] tId:%d.%d x:%d y:%d loc:%s ma:%d mi:%d tc:%d\n",
 				loop_i, (ts->input_dev->mt->trkid - 1) & TRKID_MAX,
@@ -1424,7 +1424,7 @@ void hx_log_touch_event(struct himax_ts_data *ts)
 			mc = ts->pre_finger_data[loop_i][3];
 
 			location_detect(ts, loc, x, y);
-#ifndef CONFIG_SAMSUNG_PRODUCT_SHIP
+#if !IS_ENABLED(CONFIG_SAMSUNG_PRODUCT_SHIP)
 			input_info(true, ts->dev,
 				"[R] tId:%d x:%d y:%d loc:%s dd:%d,%d mc:%d tc:%d\n",
 				loop_i, x, y, loc, x - ts->p_x[loop_i], y - ts->p_y[loop_i],
@@ -1611,7 +1611,7 @@ void hx_update_dirly_0f(void)
 	input_info(true, g_ts->dev,
 			"HXTP:It will update fw after esd event in zero flash mode!\n");
 	g_core_fp.fp_0f_operation_dirly();
-#if defined(CONFIG_SEC_FACTORY)
+#if IS_ENABLED(CONFIG_SEC_FACTORY)
 	g_core_fp.set_bending_algo_for_factory(FW_SET_FACTORY_ON);
 #endif
 
@@ -2121,7 +2121,7 @@ static void himax_report_all_leave_event(struct himax_ts_data *ts)
 
 			location_detect(ts, loc, x, y);
 
-#if !defined(CONFIG_SAMSUNG_PRODUCT_SHIP)
+#if !IS_ENABLED(CONFIG_SAMSUNG_PRODUCT_SHIP)
 			input_info(true, ts->dev,
 				"%s: [RA] r%d x:%d y:%d loc:%s dd:%d,%d mc:%d tc:%d\n", HIMAX_LOG_TAG, loop_i,
 				x, y, loc, x - ts->p_x[loop_i], y - ts->p_y[loop_i], mc, ts->touch_count);
@@ -2772,7 +2772,7 @@ UPDATE_FW:
 }
 #endif
 
-#ifdef CONFIG_FB
+#if IS_ENABLED(CONFIG_FB)
 static void himax_fb_register(struct work_struct *work)
 {
 	int ret = 0;
@@ -2862,7 +2862,7 @@ int himax_chip_common_init(void)
 	ts->rst_gpio = pdata->gpio_reset;
 #endif
 	himax_gpio_power_config(pdata);
-#ifndef CONFIG_OF
+#if !IS_ENABLED(CONFIG_OF)
 	if (pdata->power) {
 		ret = pdata->power(1);
 
@@ -2958,14 +2958,14 @@ FW_force_upgrade:
 	g_core_fp.fp_power_on_init();
 	calculate_point_number();
 
-#ifdef CONFIG_OF
+#if IS_ENABLED(CONFIG_OF)
 	ts->power = pdata->power;
 #endif
 	ts->pdata = pdata;
 /*calculate the i2c data size*/
 	calcDataSize();
 	input_info(true, ts->dev, "%s: calcDataSize complete\n", __func__);
-#ifdef CONFIG_OF
+#if IS_ENABLED(CONFIG_OF)
 	ts->pdata->abs_pressure_min = 0;
 	ts->pdata->abs_pressure_max = 200;
 	ts->pdata->abs_width_min = 0;
@@ -2994,7 +2994,7 @@ FW_force_upgrade:
 		goto err_input_register_device_failed;
 	}
 
-#ifdef CONFIG_FB
+#if IS_ENABLED(CONFIG_FB)
 	ts->himax_att_wq = create_singlethread_workqueue("HMX_ATT_reuqest");
 	if (!ts->himax_att_wq) {
 		input_err(true, ts->dev, "%s: allocate syn_att_wq failed\n", __func__);
@@ -3026,7 +3026,7 @@ FW_force_upgrade:
 	if (err) {
 		goto err_report_data_init_failed;
 	}
-#ifndef CONFIG_SAMSUNG_PRODUCT_SHIP
+#if !IS_ENABLED(CONFIG_SAMSUNG_PRODUCT_SHIP)
 	if (himax_common_proc_init()) {
 		input_err(true, ts->dev,
 				"%s %s: himax_common proc_init failed!\n",
@@ -3052,7 +3052,7 @@ FW_force_upgrade:
 	if (err) {
 		goto err_register_interrupt_failed;
 	}
-#if defined(CONFIG_TOUCHSCREEN_HIMAX_DEBUG) && !defined(CONFIG_SAMSUNG_PRODUCT_SHIP)
+#if IS_ENABLED(CONFIG_TOUCHSCREEN_HIMAX_HX83112A_DEBUG) && !IS_ENABLED(CONFIG_SAMSUNG_PRODUCT_SHIP)
 	if (himax_debug_init())
 		input_err(true, ts->dev,
 				"%s %s: debug initial failed!\n", HIMAX_LOG_TAG,
@@ -3075,7 +3075,7 @@ err_register_interrupt_failed:
 	sec_cmd_exit(&ts->sec, SEC_CLASS_DEVT_TSP);
 err_sec_sysfs:
 #endif
-#ifndef CONFIG_SAMSUNG_PRODUCT_SHIP
+#if !IS_ENABLED(CONFIG_SAMSUNG_PRODUCT_SHIP)
 	remove_proc_entry(HIMAX_PROC_TOUCH_FOLDER, NULL);
 err_creat_proc_file_failed:
 #endif
@@ -3083,7 +3083,7 @@ err_report_data_init_failed:
 #ifdef HX_SMART_WAKEUP
 	wakeup_source_trash(&ts->ts_SMWP_wake_lock);
 #endif
-#ifdef CONFIG_FB
+#if IS_ENABLED(CONFIG_FB)
 	cancel_delayed_work_sync(&ts->work_att);
 	destroy_workqueue(ts->himax_att_wq);
 err_get_intr_bit_failed:
@@ -3108,7 +3108,7 @@ error_ic_detect_failed:
 		gpio_free(pdata->gpio_reset);
 	}
 #endif
-#ifndef CONFIG_OF
+#if !IS_ENABLED(CONFIG_OF)
 err_power_failed:
 #endif
 err_alloc_dt_pdata_failed:
@@ -3127,7 +3127,7 @@ void himax_chip_common_deinit(void)
 {
 	struct himax_ts_data *ts = g_ts;
 
-#if defined(CONFIG_TOUCHSCREEN_HIMAX_DEBUG) && !defined(CONFIG_SAMSUNG_PRODUCT_SHIP)
+#if IS_ENABLED(CONFIG_TOUCHSCREEN_HIMAX_HX83112A_DEBUG) && !IS_ENABLED(CONFIG_SAMSUNG_PRODUCT_SHIP)
 	himax_debug_remove();
 #endif
 
@@ -3146,7 +3146,7 @@ void himax_chip_common_deinit(void)
 #ifdef HX_SMART_WAKEUP
 	wakeup_source_trash(&ts->ts_SMWP_wake_lock);
 #endif
-#ifdef CONFIG_FB
+#if IS_ENABLED(CONFIG_FB)
 	if (fb_unregister_client(&ts->fb_notif))
 		input_err(true, ts->dev,
 				"%s: Error occurred while unregistering fb_notifier.\n",
@@ -3389,7 +3389,7 @@ int himax_chip_common_resume(struct himax_ts_data *ts)
 	g_core_fp.fp_reload_disable(0);
 	g_core_fp.fp_sense_on(0x00);
 
-#if defined(CONFIG_SEC_FACTORY)
+#if IS_ENABLED(CONFIG_SEC_FACTORY)
 	g_core_fp.set_bending_algo_for_factory(FW_SET_FACTORY_ON);
 #endif
 
@@ -3421,7 +3421,7 @@ int himax_chip_common_resume(struct himax_ts_data *ts)
 	}
 	g_core_fp.fp_reload_disable(0);
 	g_core_fp.fp_sense_on(0x00);
-#if defined(CONFIG_SEC_FACTORY)
+#if IS_ENABLED(CONFIG_SEC_FACTORY)
 	g_core_fp.set_bending_algo_for_factory(FW_SET_FACTORY_ON);
 #endif
 
@@ -3436,7 +3436,7 @@ int himax_chip_common_resume(struct himax_ts_data *ts)
 	}
 	g_core_fp.fp_reload_disable(0);
 	g_core_fp.fp_sense_on(0x00);
-#if defined(CONFIG_SEC_FACTORY)
+#if IS_ENABLED(CONFIG_SEC_FACTORY)
 	g_core_fp.set_bending_algo_for_factory(FW_SET_FACTORY_ON);
 #endif
 #endif

@@ -110,7 +110,7 @@ int himax_parse_dt(struct himax_ts_data *ts, struct himax_i2c_platform_data *pda
 	u32 data = 0;
 	int count = 0;
 	u32 px_zone[3] = { 0 };
-#if defined(CONFIG_EXYNOS_DPU30)
+#if IS_ENABLED(CONFIG_EXYNOS_DPU30)
 	int lcdtype = 0;
 	int connected = 0;
 	u32 paneltype = 0;
@@ -121,7 +121,7 @@ int himax_parse_dt(struct himax_ts_data *ts, struct himax_i2c_platform_data *pda
 	if (rc < 0) {
 		input_err(true, ts->dev, "%s: fail to get himax,panel_type value(0x0X)\n", __func__, paneltype);
 	}
-#if defined(CONFIG_EXYNOS_DPU30)
+#if IS_ENABLED(CONFIG_EXYNOS_DPU30)
 
 	connected = get_lcd_info("connected");
 	if (connected < 0) {
@@ -456,7 +456,7 @@ uint8_t himax_int_gpio_read(int pinnum)
 	return gpio_get_value(pinnum);
 }
 
-#if defined(CONFIG_HMX_DB)
+#if IS_ENABLED(CONFIG_HMX_DB)
 static int himax_regulator_configure(struct himax_i2c_platform_data *pdata)
 {
 	int retval;
@@ -846,7 +846,7 @@ static int himax_pm_resume(struct device *dev)
 	return 0;
 }
 
-#if defined(CONFIG_FB)
+#if IS_ENABLED(CONFIG_FB)
 int fb_notifier_callback(struct notifier_block *self,
 							unsigned long event, void *data)
 {
@@ -956,7 +956,7 @@ void himax_chip_common_shutdown(struct spi_device *spi)
 }
 
 static const struct dev_pm_ops himax_common_pm_ops = {
-#if (!defined(CONFIG_FB))
+#if (!IS_ENABLED(CONFIG_FB))
 	.suspend = himax_common_suspend,
 	.resume  = himax_common_resume,
 #else
@@ -965,7 +965,7 @@ static const struct dev_pm_ops himax_common_pm_ops = {
 #endif
 };
 
-#ifdef CONFIG_OF
+#if IS_ENABLED(CONFIG_OF)
 static struct of_device_id himax_match_table[] = {
 	{.compatible = "himax,hxcommon" },
 	{},
@@ -979,7 +979,7 @@ static struct spi_driver himax_common_driver = {
 		.name =		HIMAX_common_NAME,
 		.owner =	THIS_MODULE,
 		.of_match_table = himax_match_table,
-#if defined(CONFIG_FB)
+#if IS_ENABLED(CONFIG_FB)
 		.pm = &himax_common_pm_ops,
 
 #endif
@@ -991,9 +991,20 @@ static struct spi_driver himax_common_driver = {
 
 static int __init himax_common_init(void)
 {
+	int ret;
+
 	pr_info("[sec_input] Himax common touch panel driver init\n");
-	spi_register_driver(&himax_common_driver);
-	return 0;
+
+	/* The chip detect hook has to be in place before probe runs */
+	ret = himax_hx83112_init();
+	if (ret)
+		return ret;
+
+	ret = spi_register_driver(&himax_common_driver);
+	if (ret)
+		himax_hx83112_exit();
+
+	return ret;
 }
 
 static void __exit himax_common_exit(void)
@@ -1003,6 +1014,7 @@ static void __exit himax_common_exit(void)
 		spi = NULL;
 	}
 	spi_unregister_driver(&himax_common_driver);
+	himax_hx83112_exit();
 }
 
 module_init(himax_common_init);

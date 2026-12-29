@@ -619,45 +619,24 @@ static bool hx83112_chip_detect(void)
 	return ret_data;
 }
 
-static int himax_hx83112_probe(void)
+int himax_hx83112_init(void)
 {
-	pr_info("[sec_input] %s:Enter\n", __func__);
-	if (g_core_chip_dt == NULL) {
-		g_core_chip_dt = kzalloc(sizeof(struct himax_chip_detect) * HX_DRIVER_MAX_IC_NUM, GFP_KERNEL);
-		pr_info("[sec_input] %s:1st alloc g_core_chip_dt \n", __func__);
-	}
-
-	if (g_hx_ic_dt_num < HX_DRIVER_MAX_IC_NUM) {
-		g_core_chip_dt[g_hx_ic_dt_num].fp_chip_detect = hx83112_chip_detect;
-		g_hx_ic_dt_num++;
-	}
-
-	return 0;
-}
-
-static int himax_hx83112_remove(void)
-{
-	g_core_chip_dt[g_hx_ic_dt_num].fp_chip_detect = NULL;
-	g_core_fp.fp_chip_init = NULL;
-	return 0;
-}
-
-static int __init himax_hx83112_init(void)
-{
-	int ret = 0;
-
 	pr_info("[sec_input] %s\n", __func__);
-	ret = himax_hx83112_probe();
+
+	g_core_chip_dt = kcalloc(HX_DRIVER_MAX_IC_NUM, sizeof(*g_core_chip_dt), GFP_KERNEL);
+	if (!g_core_chip_dt)
+		return -ENOMEM;
+
+	g_core_chip_dt[0].fp_chip_detect = hx83112_chip_detect;
+	g_hx_ic_dt_num = 1;
+
 	return 0;
 }
 
-static void __exit himax_hx83112_exit(void)
+void himax_hx83112_exit(void)
 {
-	himax_hx83112_remove();
+	kfree(g_core_chip_dt);
+	g_core_chip_dt = NULL;
+	g_hx_ic_dt_num = 0;
+	g_core_fp.fp_chip_init = NULL;
 }
-
-module_init(himax_hx83112_init);
-module_exit(himax_hx83112_exit);
-
-MODULE_DESCRIPTION("HIMAX HX83112 touch driver");
-MODULE_LICENSE("GPL");

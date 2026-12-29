@@ -451,7 +451,7 @@ static void himax_mcu_sense_on(uint8_t FlashMode)
 						pfw_op->data_safe_mode_release_pw_reset, 0);
 		}
 	}
-#if defined(CONFIG_SEC_FACTORY)
+#if IS_ENABLED(CONFIG_SEC_FACTORY)
 	/* only for a21s factory jig */
 	msleep(100);
 	g_core_fp.set_bending_algo_for_factory(FW_SET_FACTORY_ON);
@@ -3639,7 +3639,7 @@ void himax_mcu_0f_operation(struct work_struct *work)
 	msleep(10);
 	g_core_fp.fp_sense_on(0x00);
 	msleep(10);
-#if defined(CONFIG_SEC_FACTORY)
+#if IS_ENABLED(CONFIG_SEC_FACTORY)
 	g_core_fp.set_bending_algo_for_factory(FW_SET_FACTORY_ON);
 #endif
 	himax_int_enable(1);

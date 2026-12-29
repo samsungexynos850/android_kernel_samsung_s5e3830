@@ -2324,7 +2324,7 @@ static void fw_update(void *dev_data)
 	struct sec_cmd_data *sec = (struct sec_cmd_data *)dev_data;
 	struct himax_ts_data *data = container_of(sec, struct himax_ts_data, sec);
 
-#if defined(CONFIG_SAMSUNG_PRODUCT_SHIP)
+#if IS_ENABLED(CONFIG_SAMSUNG_PRODUCT_SHIP)
 	const char *file_path = TSP_PATH_EXTERNAL_FW_SIGNED;
 	long ori_size = 0, spu_ret = 0;
 #else
@@ -2356,7 +2356,7 @@ static void fw_update(void *dev_data)
 		g_core_fp.fp_0f_operation_dirly();
 		g_core_fp.fp_reload_disable(0);
 		g_core_fp.fp_sense_on(0x00);
-#if defined(CONFIG_SEC_FACTORY)
+#if IS_ENABLED(CONFIG_SEC_FACTORY)
 		g_core_fp.set_bending_algo_for_factory(FW_SET_FACTORY_ON);
 #endif
 
@@ -2434,7 +2434,7 @@ static void fw_update(void *dev_data)
 		g_core_fp.fp_0f_operation_dirly();
 		g_core_fp.fp_reload_disable(0);
 		g_core_fp.fp_sense_on(0x00);
-#if defined(CONFIG_SEC_FACTORY)
+#if IS_ENABLED(CONFIG_SEC_FACTORY)
 		g_core_fp.set_bending_algo_for_factory(FW_SET_FACTORY_ON);
 #endif
 
@@ -2491,7 +2491,7 @@ static void fw_update(void *dev_data)
 	switch (sec->cmd_param[0]) {
 	case BUILT_IN:
 		sec->cmd_state = SEC_CMD_STATUS_OK;
-#ifdef CONFIG_TOUCHSCREEN_HIMAX_DEBUG
+#if IS_ENABLED(CONFIG_TOUCHSCREEN_HIMAX_HX83112A_DEBUG)
 		fw_update_complete = false;
 #endif
 		himax_int_enable(0);
@@ -2708,7 +2708,7 @@ static void get_fw_ver_ic(void *dev_data)
 			__func__, buf, (int)strnlen(buf, sizeof(buf)));
 }
 
-#if !defined(CONFIG_SEC_FACTORY)
+#if !IS_ENABLED(CONFIG_SEC_FACTORY)
 static void set_edge_mode(void *dev_data)
 {
 	int ret = 0;
@@ -4496,7 +4496,7 @@ struct sec_cmd sec_cmds[] = {
 	{SEC_CMD("set_tsp_test_result", not_support_cmd),},
 	{SEC_CMD("get_tsp_test_result", not_support_cmd),},
 	{SEC_CMD("clear_tsp_test_result", not_support_cmd),},
-#if !defined(CONFIG_SEC_FACTORY)	
+#if !IS_ENABLED(CONFIG_SEC_FACTORY)	
 	{SEC_CMD("dead_zone_enable", set_edge_mode),},
 #endif
 #if 0	// not support a21s
@@ -4698,8 +4698,6 @@ err_init_cmd:
 	return -ENODEV;
 }
 
-EXPORT_SYMBOL(sec_touch_sysfs);
-
 void sec_touch_sysfs_remove(struct himax_ts_data *data)
 {
 	input_err(true, data->dev, "%s %s: Entering!\n", HIMAX_LOG_TAG,
@@ -4734,5 +4732,4 @@ void sec_touch_sysfs_remove(struct himax_ts_data *data)
 			__func__);
 }
 
-EXPORT_SYMBOL(sec_touch_sysfs_remove);
 #endif /* SEC_FACTORY_MODE */

@@ -41,14 +41,14 @@
 #include <linux/regulator/consumer.h>
 #include "himax_platform.h"
 
-#if defined(CONFIG_FB)
+#if IS_ENABLED(CONFIG_FB)
 #include <linux/notifier.h>
 #include <linux/fb.h>
-#elif defined(CONFIG_HAS_EARLYSUSPEND)
+#elif IS_ENABLED(CONFIG_HAS_EARLYSUSPEND)
 #include <linux/earlysuspend.h>
 #endif
 
-#ifdef CONFIG_OF
+#if IS_ENABLED(CONFIG_OF)
 #include <linux/of_gpio.h>
 #endif
 
@@ -56,7 +56,7 @@
 
 #define FLASH_DUMP_FILE "/sdcard/HX_Flash_Dump.bin"
 
-#if defined(CONFIG_TOUCHSCREEN_HIMAX_DEBUG) && !defined(CONFIG_SAMSUNG_PRODUCT_SHIP)
+#if IS_ENABLED(CONFIG_TOUCHSCREEN_HIMAX_HX83112A_DEBUG) && !IS_ENABLED(CONFIG_SAMSUNG_PRODUCT_SHIP)
 #define HX_TP_PROC_2T2R
 /*#define HX_TP_SELF_TEST_DRIVER*//*if enable, selftest works in driver */
 #endif
@@ -405,11 +405,11 @@ struct himax_ts_data {
 
 	int in_self_test;
 
-#if defined(CONFIG_FB)
+#if IS_ENABLED(CONFIG_FB)
 	struct notifier_block fb_notif;
 	struct workqueue_struct *himax_att_wq;
 	struct delayed_work work_att;
-#elif defined(CONFIG_HAS_EARLYSUSPEND)
+#elif IS_ENABLED(CONFIG_HAS_EARLYSUSPEND)
 	struct early_suspend early_suspend;
 #endif
 	struct notifier_block reboot_notifier;

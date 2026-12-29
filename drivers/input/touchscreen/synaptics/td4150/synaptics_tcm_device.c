@@ -699,22 +699,10 @@ static struct syna_tcm_module_cb device_module = {
 	.early_suspend = NULL,
 };
 
-static int __init device_module_init(void)
+int device_module_init(void)
 {
 	return syna_tcm_add_module(&device_module, true);
 }
-
-static void __exit device_module_exit(void)
-{
-	syna_tcm_add_module(&device_module, false);
-
-	wait_for_completion(&device_remove_complete);
-
-	return;
-}
-
-module_init(device_module_init);
-module_exit(device_module_exit);
 
 MODULE_AUTHOR("Synaptics, Inc.");
 MODULE_DESCRIPTION("Synaptics TCM Device Module");

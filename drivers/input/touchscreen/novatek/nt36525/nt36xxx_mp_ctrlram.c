@@ -1358,7 +1358,7 @@ static const struct file_operations nvt_selftest_fops = {
 	.release = seq_release,
 };
 
-#ifdef CONFIG_OF
+#if IS_ENABLED(CONFIG_OF)
 /*******************************************************
 Description:
 	Novatek touchscreen parse AIN setting for array type.

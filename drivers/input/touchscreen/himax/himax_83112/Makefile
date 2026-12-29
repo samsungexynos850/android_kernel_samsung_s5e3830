@@ -1,6 +1,13 @@
-# Makefile for the Himax touchscreen drivers.
-obj-$(CONFIG_TOUCHSCREEN_HIMAX_INCELL)   		+=	himax_ic_incell_core.o
-obj-$(CONFIG_TOUCHSCREEN_HIMAX_IC_HX83112)   	+=	himax_ic_HX83112.o
-obj-$(CONFIG_TOUCHSCREEN_HIMAX_COMMON)   		+=	himax_common.o himax_platform.o
-obj-$(CONFIG_TOUCHSCREEN_HIMAX_DEBUG)   		+=	himax_debug.o
-obj-$(CONFIG_TOUCHSCREEN_HIMAX_INSPECT)   		+=	himax_inspection.o
+#
+# Makefile for the Himax HX83112A touchscreen driver.
+#
+
+TARGET = himax_hx83112a
+
+$(TARGET)-y := himax_platform.o himax_common.o himax_ic_incell_core.o himax_ic_HX83112.o
+$(TARGET)-$(CONFIG_TOUCHSCREEN_HIMAX_HX83112A_DEBUG) += himax_debug.o
+$(TARGET)-$(CONFIG_TOUCHSCREEN_HIMAX_HX83112A_INSPECT) += himax_inspection.o
+
+obj-$(CONFIG_TOUCHSCREEN_HIMAX_HX83112A) += $(TARGET).o
+
+ccflags-y += -Wformat

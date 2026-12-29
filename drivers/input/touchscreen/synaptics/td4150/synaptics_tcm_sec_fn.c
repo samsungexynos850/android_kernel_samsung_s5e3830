@@ -219,7 +219,7 @@ static void fw_update(void *device_data)
 		break;
 	case UMS:
 		tcm_hcd->get_fw = UMS;
-#ifdef CONFIG_SAMSUNG_PRODUCT_SHIP
+#if IS_ENABLED(CONFIG_SAMSUNG_PRODUCT_SHIP)
 		retval = sec_fn_load_fw(tcm_hcd, SIGNING, TSP_PATH_EXTERNAL_FW_SIGNED);
 #else
 		retval = sec_fn_load_fw(tcm_hcd, NORMAL, TSP_PATH_EXTERNAL_FW);
@@ -586,7 +586,7 @@ static void aot_enable(void *device_data)
 	sec_cmd_set_cmd_exit(sec);
 }
 
-#if !defined(CONFIG_SEC_FACTORY)
+#if !IS_ENABLED(CONFIG_SEC_FACTORY)
 static void dead_zone_enable(void *device_data)
 {
 	struct sec_cmd_data *sec = (struct sec_cmd_data *)device_data;
@@ -650,7 +650,7 @@ static struct sec_cmd sec_cmds[] = {
 	{SEC_CMD("get_crc_check", get_crc_check),},
 	{SEC_CMD("set_grip_data", set_grip_data),},
 	{SEC_CMD_H("aot_enable", aot_enable),},
-#if !defined(CONFIG_SEC_FACTORY)	
+#if !IS_ENABLED(CONFIG_SEC_FACTORY)	
 	{SEC_CMD("dead_zone_enable", dead_zone_enable),},
 #endif
 	{SEC_CMD("not_support_cmd", not_support_cmd),},

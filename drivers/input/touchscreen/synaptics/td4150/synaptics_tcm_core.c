@@ -131,7 +131,6 @@ exit:
 
 	return 0;
 }
-EXPORT_SYMBOL(syna_tcm_add_module);
 
 static void syna_tcm_module_work(struct work_struct *work)
 {
@@ -2568,7 +2567,7 @@ static int pinctrl_configure(struct syna_tcm_hcd *tcm_hcd, bool enable)
 	return 0;
 }
 
-#if defined(CONFIG_PM) || defined(CONFIG_FB)
+#if IS_ENABLED(CONFIG_PM) || IS_ENABLED(CONFIG_FB)
 static int syna_tcm_early_resume(struct device *dev)
 {
 	int retval = 0;
@@ -2723,7 +2722,7 @@ static int syna_tcm_pm_resume(struct device *dev)
 
 #endif
 
-#ifdef CONFIG_FB
+#if IS_ENABLED(CONFIG_FB)
 static int syna_tcm_early_suspend(struct device *dev)
 {
 #ifdef USE_FLASH
@@ -3084,7 +3083,7 @@ static int syna_tcm_probe(struct platform_device *pdev)
 		goto err_get_lcd_regulator;
 	}
 
-#ifdef CONFIG_FB
+#if IS_ENABLED(CONFIG_FB)
 	tcm_hcd->fb_notifier.notifier_call = syna_tcm_fb_notifier_cb;
 	retval = fb_register_client(&tcm_hcd->fb_notifier);
 	if (retval < 0) {
@@ -3201,7 +3200,7 @@ err_zeroflash_init:
 
 err_create_run_kthread:
 #endif
-#ifdef CONFIG_FB
+#if IS_ENABLED(CONFIG_FB)
 	fb_unregister_client(&tcm_hcd->fb_notifier);
 #endif
 
@@ -3297,7 +3296,7 @@ static int syna_tcm_remove(struct platform_device *pdev)
 	kthread_stop(tcm_hcd->notifier_thread);
 #endif
 
-#ifdef CONFIG_FB
+#if IS_ENABLED(CONFIG_FB)
 	fb_unregister_client(&tcm_hcd->fb_notifier);
 #endif
 
@@ -3341,7 +3340,7 @@ static void syna_tcm_shutdown(struct platform_device *pdev)
 	retval = syna_tcm_remove(pdev);
 }
 
-#ifdef CONFIG_PM
+#if IS_ENABLED(CONFIG_PM)
 static const struct dev_pm_ops syna_tcm_dev_pm_ops = {
 /*#ifndef CONFIG_FB*/
 	.suspend = syna_tcm_pm_suspend,
@@ -3354,7 +3353,7 @@ static struct platform_driver syna_tcm_driver = {
 	.driver = {
 		.name = PLATFORM_DRIVER_NAME,
 		.owner = THIS_MODULE,
-#ifdef CONFIG_PM
+#if IS_ENABLED(CONFIG_PM)
 		.pm = &syna_tcm_dev_pm_ops,
 #endif
 	},
@@ -3371,16 +3370,39 @@ static int __init syna_tcm_module_init(void)
 	if (retval < 0)
 		return retval;
 
-	return platform_driver_register(&syna_tcm_driver);
+	retval = platform_driver_register(&syna_tcm_driver);
+	if (retval < 0) {
+		syna_tcm_bus_exit();
+		return retval;
+	}
+
+	zeroflash_module_init();
+#if !IS_ENABLED(CONFIG_SAMSUNG_PRODUCT_SHIP)
+#if IS_ENABLED(CONFIG_TOUCHSCREEN_SYNAPTICS_TCM_DEVICE)
+	device_module_init();
+#endif
+#if IS_ENABLED(CONFIG_TOUCHSCREEN_SYNAPTICS_TCM_TESTING)
+	testing_module_init();
+#endif
+#endif
+
+	return 0;
 }
 
 static void __exit syna_tcm_module_exit(void)
 {
+	struct syna_tcm_module_handler *mod_handler;
+	struct syna_tcm_module_handler *tmp_handler;
+
 	platform_driver_unregister(&syna_tcm_driver);
 
 	syna_tcm_bus_exit();
 
-	return;
+	/* Left over if the device was never probed */
+	list_for_each_entry_safe(mod_handler, tmp_handler, &mod_pool.list, link) {
+		list_del(&mod_handler->link);
+		kfree(mod_handler);
+	}
 }
 
 module_init(syna_tcm_module_init);

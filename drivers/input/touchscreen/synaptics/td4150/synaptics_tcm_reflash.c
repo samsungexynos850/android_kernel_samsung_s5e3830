@@ -2343,12 +2343,12 @@ exit:
 static void reflash_startup_work(struct work_struct *work)
 {
 	int retval;
-#ifdef CONFIG_FB
+#if IS_ENABLED(CONFIG_FB)
 	unsigned int timeout;
 #endif
 	struct syna_tcm_hcd *tcm_hcd = reflash_hcd->tcm_hcd;
 
-#ifdef CONFIG_FB
+#if IS_ENABLED(CONFIG_FB)
 	timeout = FB_READY_TIMEOUT_S * 1000 / FB_READY_WAIT_MS;
 
 	while (tcm_hcd->fb_ready != FB_READY_COUNT) {

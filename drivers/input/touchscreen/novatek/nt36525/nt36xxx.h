@@ -26,18 +26,18 @@
 #include <linux/input/sec_cmd.h>
 #include <linux/regulator/consumer.h>
 
-#ifdef CONFIG_HAS_EARLYSUSPEND
+#if IS_ENABLED(CONFIG_HAS_EARLYSUSPEND)
 #include <linux/earlysuspend.h>
 #endif
 
 #include "nt36xxx_mem_map.h"
 
-#ifdef CONFIG_MTK_SPI
+#if IS_ENABLED(CONFIG_MTK_SPI)
 /* Please copy mt_spi.h file under mtk spi driver folder */
 #include "mt_spi.h"
 #endif
 
-#ifdef CONFIG_SPI_MT65XX
+#if IS_ENABLED(CONFIG_SPI_MT65XX)
 #include <linux/platform_data/spi-mt65xx.h>
 #endif
 
@@ -180,13 +180,13 @@ struct nvt_ts_data {
 	struct delayed_work nvt_fwu_work;
 	uint16_t addr;
 	int8_t phys[32];
-#if defined(CONFIG_FB)
+#if IS_ENABLED(CONFIG_FB)
 #ifdef _MSM_DRM_NOTIFY_H_
 	struct notifier_block drm_notif;
 #else
 	struct notifier_block fb_notif;
 #endif
-#elif defined(CONFIG_HAS_EARLYSUSPEND)
+#elif IS_ENABLED(CONFIG_HAS_EARLYSUSPEND)
 	struct early_suspend early_suspend;
 #endif
 	uint8_t fw_ver;
@@ -219,10 +219,10 @@ struct nvt_ts_data {
 	bool isUMS;
 	u8 aot_enable;
 	bool lowpower_mode;
-#ifdef CONFIG_MTK_SPI
+#if IS_ENABLED(CONFIG_MTK_SPI)
 	struct mt_chip_conf spi_ctrl;
 #endif
-#ifdef CONFIG_SPI_MT65XX
+#if IS_ENABLED(CONFIG_SPI_MT65XX)
     struct mtk_chip_config spi_ctrl;
 #endif
 	struct sec_cmd_data sec;
@@ -301,7 +301,7 @@ typedef enum {
 	NVTREAD  = 1
 } NVT_SPI_RW;
 
-#if defined(CONFIG_EXYNOS_DPU30)
+#if IS_ENABLED(CONFIG_EXYNOS_DPU30)
 int get_lcd_info(char *arg);
 #endif
 extern unsigned int lcdtype;

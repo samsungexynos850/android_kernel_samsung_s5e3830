@@ -22,7 +22,7 @@
 #include <linux/types.h>
 #include <linux/spi/spi.h>
 #include <linux/interrupt.h>
-#if defined(CONFIG_HMX_DB)
+#if IS_ENABLED(CONFIG_HMX_DB)
 	#include <linux/regulator/consumer.h>
 #endif
 
@@ -32,7 +32,7 @@
 #define HIMAX_I2C_RETRY_TIMES 10
 
 #define HIMAX_LOG_TAG "[HXTP]"
-#if defined(CONFIG_TOUCHSCREEN_HIMAX_DEBUG)
+#if IS_ENABLED(CONFIG_TOUCHSCREEN_HIMAX_HX83112A_DEBUG)
 #define D(x...) printk("[HXTP] " x)
 #define I(x...) printk("[HXTP] " x)
 #define W(x...) printk("[HXTP][WARNING] " x)
@@ -79,7 +79,7 @@ do { \
 })
 #endif
 
-#if defined(CONFIG_HMX_DB)
+#if IS_ENABLED(CONFIG_HMX_DB)
 	/* Analog voltage @2.7 V */
 	#define HX_VTG_MIN_UV			2700000
 	#define HX_VTG_MAX_UV			3300000
@@ -143,7 +143,7 @@ struct himax_i2c_platform_data {
 	const char *regulator_lcd_pwr2;
 	const char *regulator_lcd_reset;
 
-#if defined(CONFIG_HMX_DB)
+#if IS_ENABLED(CONFIG_HMX_DB)
 	bool	i2c_pull_up;
 	bool	digital_pwr_regulator;
 	int reset_gpio;
@@ -157,11 +157,11 @@ struct himax_i2c_platform_data {
 #endif
 };
 
-#if defined(CONFIG_EXYNOS_DPU30)
+#if IS_ENABLED(CONFIG_EXYNOS_DPU30)
 int get_lcd_info(char *arg);
 #endif
 
-#ifdef CONFIG_BATTERY_SAMSUNG
+#if IS_ENABLED(CONFIG_BATTERY_SAMSUNG)
 extern unsigned int lpcharge;
 #endif
 extern unsigned int lcdtype;
@@ -175,9 +175,11 @@ extern void himax_int_enable(int enable);
 extern int himax_ts_register_interrupt(void);
 extern uint8_t himax_int_gpio_read(int pinnum);
 
+extern int himax_hx83112_init(void);
+extern void himax_hx83112_exit(void);
 extern int himax_gpio_power_config(struct himax_i2c_platform_data *pdata);
 
-#if defined(CONFIG_FB)
+#if IS_ENABLED(CONFIG_FB)
 	extern int fb_notifier_callback(struct notifier_block *self, unsigned long event, void *data);
 #endif
 

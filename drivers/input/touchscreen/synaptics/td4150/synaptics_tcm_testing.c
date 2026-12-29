@@ -1515,22 +1515,10 @@ static struct syna_tcm_module_cb testing_module = {
 	.early_suspend = NULL,
 };
 
-static int __init testing_module_init(void)
+int testing_module_init(void)
 {
 	return syna_tcm_add_module(&testing_module, true);
 }
-
-static void __exit testing_module_exit(void)
-{
-	syna_tcm_add_module(&testing_module, false);
-
-	wait_for_completion(&testing_remove_complete);
-
-	return;
-}
-
-module_init(testing_module_init);
-module_exit(testing_module_exit);
 
 MODULE_AUTHOR("Synaptics, Inc.");
 MODULE_DESCRIPTION("Synaptics TCM Testing Module");

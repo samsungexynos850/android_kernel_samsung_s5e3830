@@ -763,7 +763,7 @@ static void touch_report(void)
 			}
 
 			synap_location_detect(tcm_hcd, location, tcm_hcd->finger_pre_x[idx], tcm_hcd->finger_pre_y[idx]);
-#if !defined(CONFIG_SAMSUNG_PRODUCT_SHIP)
+#if !IS_ENABLED(CONFIG_SAMSUNG_PRODUCT_SHIP)
 			input_info(true, tcm_hcd->pdev->dev.parent,
 				"[R]tID:%d lx:%d ly:%d loc:%s dd:%d,%d mc:%d tc:%d\n",
 						idx,tcm_hcd->finger_pre_x[idx], tcm_hcd->finger_pre_y[idx], location,
@@ -822,7 +822,7 @@ static void touch_report(void)
 				synap_location_detect(tcm_hcd, location, x, y);
 				tcm_hcd->finger_x[idx] = x;
 				tcm_hcd->finger_y[idx] = y;
-#if !defined(CONFIG_SAMSUNG_PRODUCT_SHIP)
+#if !IS_ENABLED(CONFIG_SAMSUNG_PRODUCT_SHIP)
 				input_info(true, tcm_hcd->pdev->dev.parent,
 					"[P]tID:%d.%d x:%d y:%d z:%d loc:%s tc:%d noise:%d\n",
 						idx, (touch_hcd->input_dev->mt->trkid - 1) & TRKID_MAX, x, y, object_data[idx].z,
@@ -1194,7 +1194,7 @@ int touch_init(struct syna_tcm_hcd *tcm_hcd)
 	tcm_hcd->report_touch = touch_report;
 	tcm_hcd->touch_count = 0;
 
-#ifdef CONFIG_SEC_FACTORY
+#if IS_ENABLED(CONFIG_SEC_FACTORY)
 	retval = tcm_hcd->set_dynamic_config(tcm_hcd, DC_ENABLE_EDGE_REJECT, 1);
 	if (retval < 0)
 		input_err(true, tcm_hcd->pdev->dev.parent, "Failed to enable edge reject\n");
@@ -1313,7 +1313,7 @@ int touch_suspend(struct syna_tcm_hcd *tcm_hcd)
 
 int touch_resume(struct syna_tcm_hcd *tcm_hcd)
 {
-#ifdef CONFIG_SEC_FACTORY
+#if IS_ENABLED(CONFIG_SEC_FACTORY)
 	int retval;
 #endif
 	if (!touch_hcd)
@@ -1333,7 +1333,7 @@ int touch_resume(struct syna_tcm_hcd *tcm_hcd)
 		}*/
 	}
 
-#ifdef CONFIG_SEC_FACTORY
+#if IS_ENABLED(CONFIG_SEC_FACTORY)
 	retval = tcm_hcd->set_dynamic_config(tcm_hcd, DC_ENABLE_EDGE_REJECT, 1);
 	if (retval < 0)
 		input_err(true, tcm_hcd->pdev->dev.parent, "Failed to enable edge reject\n");

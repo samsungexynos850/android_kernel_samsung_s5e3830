@@ -50,7 +50,7 @@ static struct syna_tcm_hw_interface hw_if;
 
 static struct platform_device *syna_tcm_i2c_device;
 
-#ifdef CONFIG_OF
+#if IS_ENABLED(CONFIG_OF)
 static int parse_dt(struct device *dev, struct syna_tcm_board_data *bdata)
 {
 	int retval;
@@ -430,7 +430,7 @@ static int syna_tcm_i2c_probe(struct i2c_client *i2c,
 		return -ENOMEM;
 	}
 
-#ifdef CONFIG_OF
+#if IS_ENABLED(CONFIG_OF)
 	hw_if.bdata = devm_kzalloc(&i2c->dev, sizeof(*hw_if.bdata), GFP_KERNEL);
 	if (!hw_if.bdata) {
 		LOGE(&i2c->dev,
@@ -478,7 +478,7 @@ static const struct i2c_device_id syna_tcm_id_table[] = {
 };
 MODULE_DEVICE_TABLE(i2c, syna_tcm_id_table);
 
-#ifdef CONFIG_OF
+#if IS_ENABLED(CONFIG_OF)
 static struct of_device_id syna_tcm_of_match_table[] = {
 	{
 		.compatible = "synaptics,tcm-i2c",

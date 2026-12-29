@@ -50,7 +50,7 @@ static struct syna_tcm_hw_interface hw_if;
 
 static struct platform_device *syna_tcm_spi_device;
 
-#ifdef CONFIG_OF
+#if IS_ENABLED(CONFIG_OF)
 static int parse_dt(struct device *dev, struct syna_tcm_board_data *bdata)
 {
 	int retval;
@@ -642,7 +642,7 @@ exit:
 static int syna_tcm_spi_probe(struct spi_device *spi)
 {
 	int retval;
-#if defined(CONFIG_EXYNOS_DPU30)
+#if IS_ENABLED(CONFIG_EXYNOS_DPU30)
 	int connected;
 	int lcdtype = 0;
 
@@ -685,7 +685,7 @@ static int syna_tcm_spi_probe(struct spi_device *spi)
 		return -ENOMEM;
 	}
 
-#ifdef CONFIG_OF
+#if IS_ENABLED(CONFIG_OF)
 	hw_if.bdata = devm_kzalloc(&spi->dev, sizeof(*hw_if.bdata), GFP_KERNEL);
 	if (!hw_if.bdata) {
 		input_err(true, &spi->dev, "Failed to allocate memory for board data\n");
@@ -754,7 +754,7 @@ static const struct spi_device_id syna_tcm_id_table[] = {
 };
 MODULE_DEVICE_TABLE(spi, syna_tcm_id_table);
 
-#ifdef CONFIG_OF
+#if IS_ENABLED(CONFIG_OF)
 static struct of_device_id syna_tcm_of_match_table[] = {
 	{
 		.compatible = "synaptics,tcm-spi",
@@ -781,7 +781,6 @@ int syna_tcm_bus_init(void)
 {
 	return spi_register_driver(&syna_tcm_spi_driver);
 }
-EXPORT_SYMBOL(syna_tcm_bus_init);
 
 void syna_tcm_bus_exit(void)
 {
@@ -793,7 +792,6 @@ void syna_tcm_bus_exit(void)
 
 	return;
 }
-EXPORT_SYMBOL(syna_tcm_bus_exit);
 
 MODULE_AUTHOR("Synaptics, Inc.");
 MODULE_DESCRIPTION("Synaptics TCM SPI Bus Module");

@@ -39,7 +39,7 @@
 #include <linux/firmware.h>
 #include "synaptics_tcm_core.h"
 
-#ifdef CONFIG_SAMSUNG_PRODUCT_SHIP
+#if IS_ENABLED(CONFIG_SAMSUNG_PRODUCT_SHIP)
 #define ENABLE_SYS_ZEROFLASH false
 #else
 #define ENABLE_SYS_ZEROFLASH true
@@ -1388,22 +1388,10 @@ static struct syna_tcm_module_cb zeroflash_module = {
 	.early_suspend = NULL,
 };
 
-static int __init zeroflash_module_init(void)
+int zeroflash_module_init(void)
 {
 	return syna_tcm_add_module(&zeroflash_module, true);
 }
-
-static void __exit zeroflash_module_exit(void)
-{
-	syna_tcm_add_module(&zeroflash_module, false);
-
-	wait_for_completion(&zeroflash_remove_complete);
-
-	return;
-}
-
-module_init(zeroflash_module_init);
-module_exit(zeroflash_module_exit);
 
 MODULE_AUTHOR("Synaptics, Inc.");
 MODULE_DESCRIPTION("Synaptics TCM Zeroflash Module");

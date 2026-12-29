@@ -25,13 +25,13 @@
 #include <linux/of_gpio.h>
 #include <linux/of_irq.h>
 
-#if defined(CONFIG_FB)
-#ifdef CONFIG_DRM_MSM
+#if IS_ENABLED(CONFIG_FB)
+#if IS_ENABLED(CONFIG_DRM_MSM)
 #include <linux/msm_drm_notify.h>
 #endif
 #include <linux/notifier.h>
 #include <linux/fb.h>
-#elif defined(CONFIG_HAS_EARLYSUSPEND)
+#elif IS_ENABLED(CONFIG_HAS_EARLYSUSPEND)
 #include <linux/earlysuspend.h>
 #endif
 
@@ -68,13 +68,13 @@ static struct workqueue_struct *nvt_fwu_wq;
 extern void Boot_Update_Firmware(struct work_struct *work);
 #endif
 
-#if defined(CONFIG_FB)
+#if IS_ENABLED(CONFIG_FB)
 #ifdef _MSM_DRM_NOTIFY_H_
 static int nvt_drm_notifier_callback(struct notifier_block *self, unsigned long event, void *data);
 #else
 static int nvt_fb_notifier_callback(struct notifier_block *self, unsigned long event, void *data);
 #endif
-#elif defined(CONFIG_HAS_EARLYSUSPEND)
+#elif IS_ENABLED(CONFIG_HAS_EARLYSUSPEND)
 static void nvt_ts_early_suspend(struct early_suspend *h);
 static void nvt_ts_late_resume(struct early_suspend *h);
 #endif
@@ -121,7 +121,7 @@ const uint16_t gesture_key_array[] = {
 #define GESTURE_SLIDE_LEFT      23
 #define GESTURE_SLIDE_RIGHT     24
 
-#ifdef CONFIG_MTK_SPI
+#if IS_ENABLED(CONFIG_MTK_SPI)
 const struct mt_chip_conf spi_ctrdata = {
 	.setuptime = 25,
 	.holdtime = 25,
@@ -144,7 +144,7 @@ const struct mt_chip_conf spi_ctrdata = {
 };
 #endif
 
-#if 0//defined(CONFIG_SPI_MT65XX)
+#if 0//IS_ENABLED(CONFIG_SPI_MT65XX)
 const struct mtk_chip_config spi_ctrdata = {
     .rx_mlsb = 1,
     .tx_mlsb = 1,
@@ -1083,7 +1083,7 @@ Description:
 return:
 	n.a.
 *******************************************************/
-#ifdef CONFIG_OF
+#if IS_ENABLED(CONFIG_OF)
 static int nvt_parse_dt(struct device *dev)
 {
 	struct nvt_ts_platdata *platdata = dev->platform_data;
@@ -1094,14 +1094,14 @@ static int nvt_parse_dt(struct device *dev)
 	int fw_name_cnt;
 	int lcdtype_cnt;
 	int fw_sel_idx = 0;
-#if defined(CONFIG_EXYNOS_DPU30)
+#if IS_ENABLED(CONFIG_EXYNOS_DPU30)
 	int lcdtype = 0;
 	int connected = 0;
 #endif
 
 	input_info(true, dev, "%s: start!\n", __func__);
 
-#if defined(CONFIG_EXYNOS_DPU30)
+#if IS_ENABLED(CONFIG_EXYNOS_DPU30)
 	connected = get_lcd_info("connected");
 	if (connected < 0) {
 		input_err(true, dev, "%s: Failed to get lcd info\n", __func__);
@@ -1174,7 +1174,7 @@ static int nvt_parse_dt(struct device *dev)
 		input_info(true, dev, "%s: lcd id(%d), ap lcdtype=0x%06X & dt lcdtype=0x%06X\n",
 						__func__, fw_sel_idx, lcdtype, dt_lcdtype);
 
-#if 0 //defined(CONFIG_EXYNOS_DPU30)
+#if 0 //IS_ENABLED(CONFIG_EXYNOS_DPU30)
 		if (lcdtype != dt_lcdtype) {
 			input_err(true, dev, "%s: panel mismatched, unload driver\n", __func__);
 			return -EINVAL;
@@ -1581,7 +1581,7 @@ static void nvt_ts_print_coord(struct nvt_ts_data *ts)
 			ts->touch_count++;
 //			ts->all_finger_count++;
 
-#if !defined(CONFIG_SAMSUNG_PRODUCT_SHIP)
+#if !IS_ENABLED(CONFIG_SAMSUNG_PRODUCT_SHIP)
 			input_info(true, &ts->client->dev,"[P] tId:%d.%d x:%d y:%d z:%d loc:%s tc:%d type:%X\n",
 				i, (ts->input_dev->mt->trkid - 1) & TRKID_MAX,
 				ts->coords[i].x, ts->coords[i].y, ts->coords[i].area,
@@ -1605,7 +1605,7 @@ static void nvt_ts_print_coord(struct nvt_ts_data *ts)
 //			if (!ts->touch_count)
 //				ts->print_info_cnt_release = 0;
 
-#if !defined(CONFIG_SAMSUNG_PRODUCT_SHIP)
+#if !IS_ENABLED(CONFIG_SAMSUNG_PRODUCT_SHIP)
 			input_info(true, &ts->client->dev,"[R] tId:%d loc:%s dd:%d,%d mc:%d tc:%d lx:%d ly:%d\n",
 				i, location, ts->coords[i].p_x - ts->coords[i].x,
 				ts->coords[i].p_y - ts->coords[i].y,
@@ -1620,7 +1620,7 @@ static void nvt_ts_print_coord(struct nvt_ts_data *ts)
 			ts->coords[i].p_press = false;
 		} else if (ts->coords[i].press) {
 			if (ts->coords[i].p_status && (ts->coords[i].status != ts->coords[i].p_status)) {
-#if !defined(CONFIG_SAMSUNG_PRODUCT_SHIP)
+#if !IS_ENABLED(CONFIG_SAMSUNG_PRODUCT_SHIP)
 				input_info(true, &ts->client->dev,"[C] tId:%d x:%d y:%d z:%d tc:%d type:%X\n",
 					i, ts->coords[i].x, ts->coords[i].y, ts->coords[i].area,
 					ts->touch_count, ts->coords[i].status);
@@ -2058,13 +2058,13 @@ static int32_t nvt_ts_probe(struct spi_device *client)
 		goto err_spi_setup;
 	}
 
-#ifdef CONFIG_MTK_SPI
+#if IS_ENABLED(CONFIG_MTK_SPI)
     /* old usage of MTK spi API */
     memcpy(&ts->spi_ctrl, &spi_ctrdata, sizeof(struct mt_chip_conf));
     ts->client->controller_data = (void *)&ts->spi_ctrl;
 #endif
 
-#if 0//defined(CONFIG_SPI_MT65XX)
+#if 0//IS_ENABLED(CONFIG_SPI_MT65XX)
     /* new usage of MTK spi API */
     memcpy(&ts->spi_ctrl, &spi_ctrdata, sizeof(struct mtk_chip_config));
     ts->client->controller_data = (void *)&ts->spi_ctrl;
@@ -2273,7 +2273,7 @@ static int32_t nvt_ts_probe(struct spi_device *client)
 		goto err_init_sec_fn;
 	}
 
-#if defined(CONFIG_FB)
+#if IS_ENABLED(CONFIG_FB)
 #ifdef _MSM_DRM_NOTIFY_H_
 	ts->drm_notif.notifier_call = nvt_drm_notifier_callback;
 	ret = msm_drm_register_client(&ts->drm_notif);
@@ -2289,7 +2289,7 @@ static int32_t nvt_ts_probe(struct spi_device *client)
 		goto err_register_fb_notif_failed;
 	}
 #endif
-#elif defined(CONFIG_HAS_EARLYSUSPEND)
+#elif IS_ENABLED(CONFIG_HAS_EARLYSUSPEND)
 	ts->early_suspend.level = EARLY_SUSPEND_LEVEL_BLANK_SCREEN + 1;
 	ts->early_suspend.suspend = nvt_ts_early_suspend;
 	ts->early_suspend.resume = nvt_ts_late_resume;
@@ -2305,7 +2305,7 @@ static int32_t nvt_ts_probe(struct spi_device *client)
 
 	return 0;
 
-#if defined(CONFIG_FB)
+#if IS_ENABLED(CONFIG_FB)
 #ifdef _MSM_DRM_NOTIFY_H_
 	if (msm_drm_unregister_client(&ts->drm_notif))
 		input_err(true, &client->dev,"Error occurred while unregistering drm_notifier.\n");
@@ -2315,7 +2315,7 @@ err_register_drm_notif_failed:
 		input_err(true, &client->dev,"Error occurred while unregistering fb_notifier.\n");
 err_register_fb_notif_failed:
 #endif
-#elif defined(CONFIG_HAS_EARLYSUSPEND)
+#elif IS_ENABLED(CONFIG_HAS_EARLYSUSPEND)
 	unregister_early_suspend(&ts->early_suspend);
 err_register_early_suspend_failed:
 #endif
@@ -2409,7 +2409,7 @@ static int32_t nvt_ts_remove(struct spi_device *client)
 
 	cancel_delayed_work_sync(&ts->work_print_info);
 
-#if defined(CONFIG_FB)
+#if IS_ENABLED(CONFIG_FB)
 #ifdef _MSM_DRM_NOTIFY_H_
 	if (msm_drm_unregister_client(&ts->drm_notif))
 		input_err(true, &client->dev,"Error occurred while unregistering drm_notifier.\n");
@@ -2417,7 +2417,7 @@ static int32_t nvt_ts_remove(struct spi_device *client)
 	if (fb_unregister_client(&ts->fb_notif))
 		input_err(true, &client->dev,"Error occurred while unregistering fb_notifier.\n");
 #endif
-#elif defined(CONFIG_HAS_EARLYSUSPEND)
+#elif IS_ENABLED(CONFIG_HAS_EARLYSUSPEND)
 	unregister_early_suspend(&ts->early_suspend);
 #endif
 
@@ -2504,7 +2504,7 @@ static void nvt_ts_shutdown(struct spi_device *client)
 	nvt_irq_enable(false);
 	pinctrl_configure(ts, false);
 
-#if defined(CONFIG_FB)
+#if IS_ENABLED(CONFIG_FB)
 #ifdef _MSM_DRM_NOTIFY_H_
 	if (msm_drm_unregister_client(&ts->drm_notif))
 		input_err(true, &client->dev,"Error occurred while unregistering drm_notifier.\n");
@@ -2512,7 +2512,7 @@ static void nvt_ts_shutdown(struct spi_device *client)
 	if (fb_unregister_client(&ts->fb_notif))
 		input_err(true, &client->dev,"Error occurred while unregistering fb_notifier.\n");
 #endif
-#elif defined(CONFIG_HAS_EARLYSUSPEND)
+#elif IS_ENABLED(CONFIG_HAS_EARLYSUSPEND)
 	unregister_early_suspend(&ts->early_suspend);
 #endif
 
@@ -2787,7 +2787,7 @@ static int32_t nvt_ts_resume(struct device *dev)
 }
 
 
-#if defined(CONFIG_FB)
+#if IS_ENABLED(CONFIG_FB)
 #ifdef _MSM_DRM_NOTIFY_H_
 static int nvt_drm_notifier_callback(struct notifier_block *self, unsigned long event, void *data)
 {
@@ -2844,7 +2844,7 @@ static int nvt_fb_notifier_callback(struct notifier_block *self, unsigned long e
 	return 0;
 }
 #endif
-#elif defined(CONFIG_HAS_EARLYSUSPEND)
+#elif IS_ENABLED(CONFIG_HAS_EARLYSUSPEND)
 /*******************************************************
 Description:
 	Novatek touchscreen driver early suspend function.
@@ -2875,7 +2875,7 @@ static const struct spi_device_id nvt_ts_id[] = {
 	{ }
 };
 
-#ifdef CONFIG_OF
+#if IS_ENABLED(CONFIG_OF)
 static struct of_device_id nvt_match_table[] = {
 	{ .compatible = "novatek,NVT-ts-spi",},
 	{ },
@@ -2890,7 +2890,7 @@ static struct spi_driver nvt_spi_driver = {
 	.driver = {
 		.name	= NVT_SPI_NAME,
 		.owner	= THIS_MODULE,
-#ifdef CONFIG_OF
+#if IS_ENABLED(CONFIG_OF)
 		.of_match_table = nvt_match_table,
 #endif
 	},
