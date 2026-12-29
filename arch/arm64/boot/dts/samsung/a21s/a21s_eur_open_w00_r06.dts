@@ -24,6 +24,14 @@
 		};
 	};
 
+	fragment@idle {
+		target-path = "/idle-states/ananke-cpu-sleep";
+
+		__overlay__ {
+			samsung,cpupm-gated;
+		};
+	};
+
 	fragment@smd {
 		target-path = "/";
 
