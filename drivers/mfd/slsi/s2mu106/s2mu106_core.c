@@ -331,7 +331,7 @@ static int s2mu106_i2c_probe(struct i2c_client *i2c,
 #endif
 	i2c_set_clientdata(s2mu106->muic, s2mu106);
 
-#ifdef CONFIG_VIBRATOR_S2MU106
+#if IS_ENABLED(CONFIG_VIBRATOR_S2MU106)
 	/* I2C enable for Haptic, Haptic Boost */
 #if LINUX_VERSION_CODE < KERNEL_VERSION(5, 10, 0)
 	s2mu106->haptic = i2c_new_dummy(i2c->adapter, I2C_ADDR_HAPTIC);
