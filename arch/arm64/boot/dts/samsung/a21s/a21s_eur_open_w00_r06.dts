@@ -3591,6 +3591,7 @@
 			pinctrl-0 = <0xffffffff 0xffffffff>;
 			pinctrl-1 = <0x8b>;
 			num-cs = <0x03>;
+			dmas;
 
 			synaptics_tcm@0 {
 				status = "okay";
