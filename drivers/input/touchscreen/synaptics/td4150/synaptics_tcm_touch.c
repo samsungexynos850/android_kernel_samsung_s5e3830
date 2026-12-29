@@ -176,6 +176,7 @@ static void touch_free_objects(void)
 		input_mt_slot(touch_hcd->input_dev, idx);
 		input_report_abs(touch_hcd->input_dev, ABS_MT_PRESSURE, 0);
 		input_mt_report_slot_state(touch_hcd->input_dev, MT_TOOL_FINGER, 0);
+		touch_hcd->tcm_hcd->finger_state[idx] = 0;
 	}
 #endif
 	input_report_key(touch_hcd->input_dev, BTN_TOUCH, 0);
@@ -184,8 +185,6 @@ static void touch_free_objects(void)
 	input_mt_sync(touch_hcd->input_dev);
 #endif
 	input_sync(touch_hcd->input_dev);
-
-	touch_hcd->tcm_hcd->finger_state[idx] = 0;
 
 	mutex_unlock(&touch_hcd->report_mutex);
 
