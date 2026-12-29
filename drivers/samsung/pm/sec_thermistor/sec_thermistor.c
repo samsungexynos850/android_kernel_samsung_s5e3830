@@ -19,6 +19,7 @@
 #include <linux/iio/consumer.h>
 #include <linux/platform_data/sec_thermistor.h>
 #include <linux/sec_class.h>
+#include <linux/thermal.h>
 
 #define ADC_SAMPLING_CNT	1
 #define THERMISTOR_NAME_LEN	32
@@ -29,6 +30,7 @@ struct sec_therm_info {
 	struct device *sec_dev;
 	struct sec_therm_platform_data *pdata;
 	struct iio_channel *chan;
+	struct thermal_zone_device *tzd;
 	char name[THERMISTOR_NAME_LEN];
 	struct device_node *np;
 	unsigned int sampling_cnt;
@@ -258,6 +260,50 @@ static const struct attribute_group sec_therm_group = {
 	.attrs = sec_therm_attrs,
 };
 
+static int sec_therm_get_temp(struct thermal_zone_device *tzd, int *temp)
+{
+	struct sec_therm_info *info = tzd->devdata;
+	int adc;
+
+	adc = sec_therm_get_adc_data(info);
+	if (adc < 0)
+		return adc;
+
+	/* The ADC table is in 0.1 degC, thermal zones report mdegC */
+	*temp = convert_adc_to_temper(info, adc) * 100;
+
+	return 0;
+}
+
+static struct thermal_zone_device_ops sec_therm_tz_ops = {
+	.get_temp = sec_therm_get_temp,
+};
+
+/*
+ * Expose the thermistor as a thermal zone as well, so that it can be used
+ * like the other temperature sensors. Name the zone after the ADC channel,
+ * e.g. "ap_therm", which fits THERMAL_NAME_LENGTH unlike most thermistor
+ * names.
+ */
+static void sec_therm_register_tz(struct sec_therm_info *info)
+{
+	const char *type;
+
+	if (of_property_read_string(info->np, "io-channel-names", &type))
+		type = info->name;
+
+	info->tzd = thermal_zone_device_register(type, 0, 0, info,
+			&sec_therm_tz_ops, NULL, 0, 0);
+	if (IS_ERR(info->tzd)) {
+		dev_err(info->dev, "%s: fail to register thermal zone(%ld)\n",
+				__func__, PTR_ERR(info->tzd));
+		info->tzd = NULL;
+		return;
+	}
+
+	thermal_zone_device_enable(info->tzd);
+}
+
 static struct sec_therm_info *g_ap_therm_info;
 int sec_therm_get_ap_temperature(void)
 {
@@ -319,6 +365,8 @@ static int sec_therm_probe(struct platform_device *pdev)
 	if (info->id == 0)
 		g_ap_therm_info = info;
 
+	sec_therm_register_tz(info);
+
 	dev_info(info->dev, "%s successfully probed.\n", info->name);
 
 	return 0;
@@ -338,6 +386,8 @@ static int sec_therm_remove(struct platform_device *pdev)
 	if (info->id == 0)
 		g_ap_therm_info = NULL;
 
+	if (info->tzd)
+		thermal_zone_device_unregister(info->tzd);
 	sysfs_remove_group(&info->sec_dev->kobj, &sec_therm_group);
 	iio_channel_release(info->chan);
 	sec_device_destroy(info->sec_dev->devt);
