@@ -135,6 +135,8 @@ struct fb_cursor_user {
 
 /*      A display blank is requested       */
 #define FB_EVENT_BLANK                  0x09
+/*      Sent by the DPU driver before it carries out a blank request */
+#define FB_EARLY_EVENT_BLANK            0x10
 
 struct fb_event {
 	struct fb_info *info;

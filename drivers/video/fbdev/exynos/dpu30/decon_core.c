@@ -1149,6 +1149,10 @@ static int decon_blank(int blank_mode, struct fb_info *info)
 {
 	struct decon_win *win = info->par;
 	struct decon_device *decon = win->decon;
+	struct fb_event event = {
+		.info = info,
+		.data = &blank_mode,
+	};
 	int ret = 0;
 
 	decon_info("%s + blank_mode: %d, decon-%d %s mode: %d type (0: DSI, 1: eDP, 2:DP, 3: WB)\n",
@@ -1160,6 +1164,12 @@ static int decon_blank(int blank_mode, struct fb_info *info)
 		decon_info("decon%d virtual display mode\n", decon->id);
 		return 0;
 	}
+
+	/*
+	 * In-cell touchscreens have to stop before the panel loses power.
+	 * fb_blank() only sends FB_EVENT_BLANK, after the fact.
+	 */
+	fb_notifier_call_chain(FB_EARLY_EVENT_BLANK, &event);
 
 	decon_hiber_block_exit(decon);
 #if defined(CONFIG_EXYNOS_READ_ESD_SOLUTION)
