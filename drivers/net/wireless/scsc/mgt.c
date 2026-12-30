@@ -6,6 +6,7 @@
 
 #include <linux/delay.h>
 #include <linux/firmware.h>
+#include <linux/kernel_read_file.h>
 #include <scsc/kic/slsi_kic_lib.h>
 #include <linux/fs.h>
 #if defined(CONFIG_ARCH_EXYNOS) || defined(CONFIG_ARCH_EXYNOS9)
@@ -423,6 +424,10 @@ void slsi_get_hw_mac_address(struct slsi_dev *sdev, u8 *addr)
 	char                  path_name[MX_WLAN_FILE_PATH_LEN_MAX];
 	int                   r;
 	bool		      valid = false;
+#ifdef CONFIG_SCSC_WLAN_MAC_ADDRESS_FILENAME
+	char                  mac[32] = {};
+	void                  *mac_buf = mac;
+#endif
 
 	/* Module parameter override */
 	r = sscanf(mac_addr_override, "%02X:%02X:%02X:%02X:%02X:%02X", &u[0], &u[1], &u[2], &u[3], &u[4], &u[5]);
@@ -488,24 +493,17 @@ mac_file:
 	}
 mac_efs:
 #ifdef CONFIG_SCSC_WLAN_MAC_ADDRESS_FILENAME
-	scnprintf(path_name, MX_WLAN_FILE_PATH_LEN_MAX,
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 4, 0))
-		"../../%s",
-#else
-		"%s",
-#endif
-		CONFIG_SCSC_WLAN_MAC_ADDRESS_FILENAME);
-	r = mx140_request_file(sdev->maxwell_core, path_name, &e);
-	if (r != 0)
-		goto mac_default;
-	if (!e) {
-		SLSI_ERR(sdev, "mx140_request_file() returned succes, but firmware was null\n");
+	/* The firmware loader refuses paths outside of its search path */
+	r = kernel_read_file_from_path(CONFIG_SCSC_WLAN_MAC_ADDRESS_FILENAME, 0, &mac_buf,
+				       sizeof(mac) - 1, NULL, READING_FIRMWARE);
+	if (r < 0) {
+		SLSI_ERR(sdev, "Failed to read %s: %d\n", CONFIG_SCSC_WLAN_MAC_ADDRESS_FILENAME, r);
 		goto mac_default;
 	}
-	r = sscanf(e->data, "%02X:%02X:%02X:%02X:%02X:%02X", &u[0], &u[1], &u[2], &u[3], &u[4], &u[5]);
+	r = sscanf(mac, "%02X:%02X:%02X:%02X:%02X:%02X", &u[0], &u[1], &u[2], &u[3], &u[4], &u[5]);
 	if (r != ETH_ALEN) {
 		SLSI_ERR(sdev, "%s exists, but format is incorrect (%d) [%20s] (should be e.g. xx:xx:xx:xx:xx:xx)\n",
-			 CONFIG_SCSC_WLAN_MAC_ADDRESS_FILENAME, r, e->data);
+			 CONFIG_SCSC_WLAN_MAC_ADDRESS_FILENAME, r, mac);
 		goto mac_default;
 	}
 	for (i = 0; i < ETH_ALEN; i++) {
@@ -525,13 +523,9 @@ mac_efs:
 			addr[0] = addr[0] & 0xfe;
 			SLSI_INFO(sdev, "MAC address invalid, fixed address: " MACSTR "\n", MAC2STR(addr));
 		}
-		mx140_release_file(sdev->maxwell_core, e);
 		return;
 	}
 mac_default:
-	/* This is safe to call, even if the struct firmware handle is NULL */
-	mx140_file_release_conf(sdev->maxwell_core, e);
-
 	SLSI_ETHER_COPY(addr, SLSI_DEFAULT_HW_MAC_ADDR);
 #if defined(CONFIG_ARCH_EXYNOS) || defined(CONFIG_ARCH_EXYNOS9)
 	/* Randomise MAC address from the soc uid */
