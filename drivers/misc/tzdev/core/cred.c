@@ -15,8 +15,13 @@
 #include <linux/crypto.h>
 #include <linux/errno.h>
 #include <linux/file.h>
+#include <linux/fs.h>
 #include <linux/kernel.h>
+#include <linux/list.h>
 #include <linux/module.h>
+#include <linux/mutex.h>
+#include <linux/pid.h>
+#include <linux/slab.h>
 #include <linux/types.h>
 #include <crypto/sha.h>
 
@@ -33,6 +38,133 @@ static const uint8_t kernel_client_hash[CRED_HASH_SIZE] = {
 	0xfa, 0x94, 0x79, 0x6b, 0xc9, 0x37, 0x39, 0x7e
 };
 
+#if defined(CONFIG_TZDEV_CRED_ELF_HASH)
+MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
+
+struct cred_cache_entry {
+	struct list_head link;
+	struct pid *pid;
+	dev_t dev;
+	unsigned long ino;
+	uint8_t hash[SHA256_DIGEST_SIZE];
+};
+
+static LIST_HEAD(cred_cache);
+static DEFINE_MUTEX(cred_cache_mutex);
+
+static int tz_crypto_file_sha256(uint8_t hash[SHA256_DIGEST_SIZE], struct file *file)
+{
+	struct crypto_shash *tfm;
+	loff_t i_size = i_size_read(file_inode(file));
+	loff_t offset = 0;
+	ssize_t len;
+	char *buf;
+	int ret;
+
+	buf = kmalloc(PAGE_SIZE, GFP_KERNEL);
+	if (!buf)
+		return -ENOMEM;
+
+	tfm = crypto_alloc_shash("sha256", 0, 0);
+	if (IS_ERR(tfm)) {
+		ret = PTR_ERR(tfm);
+		goto out_free_buf;
+	}
+
+	{
+		SHASH_DESC_ON_STACK(desc, tfm);
+		sysdep_shash_desc_init(desc, tfm);
+
+		ret = crypto_shash_init(desc);
+
+		while (!ret && offset < i_size) {
+			len = kernel_read(file, buf, PAGE_SIZE, &offset);
+			if (len <= 0) {
+				ret = len ? len : -EIO;
+				break;
+			}
+
+			ret = crypto_shash_update(desc, buf, len);
+		}
+
+		if (!ret)
+			ret = crypto_shash_final(desc, hash);
+
+		shash_desc_zero(desc);
+	}
+
+	crypto_free_shash(tfm);
+out_free_buf:
+	kfree(buf);
+
+	return ret;
+}
+
+/* Drop the entries of exited processes, only the cache still refers to their pid. */
+static void tz_cred_cache_prune(void)
+{
+	struct cred_cache_entry *entry, *tmp;
+
+	list_for_each_entry_safe(entry, tmp, &cred_cache, link) {
+		if (sysdep_pid_refcount_read(entry->pid) == 1) {
+			list_del(&entry->link);
+			put_pid(entry->pid);
+			kfree(entry);
+		}
+	}
+}
+
+static int tz_cred_get_hash(uint8_t hash[SHA256_DIGEST_SIZE])
+{
+	struct cred_cache_entry *entry;
+	struct pid *pid = task_tgid(current);
+	struct file *exe_file;
+	struct inode *inode;
+	int ret = 0;
+
+	exe_file = get_mm_exe_file(current->mm);
+	if (!exe_file) {
+		log_error(tzdev_cred, "mm has no associated executable file\n");
+		return -ENOENT;
+	}
+	inode = file_inode(exe_file);
+
+	mutex_lock(&cred_cache_mutex);
+
+	/* The inode is compared as well since exec() keeps the pid. */
+	list_for_each_entry(entry, &cred_cache, link) {
+		if (entry->pid == pid && entry->dev == inode->i_sb->s_dev &&
+				entry->ino == inode->i_ino) {
+			memcpy(hash, entry->hash, SHA256_DIGEST_SIZE);
+			goto out_unlock;
+		}
+	}
+
+	ret = tz_crypto_file_sha256(hash, exe_file);
+	if (ret) {
+		log_error(tzdev_cred, "Failed to calculate hash, error=%d\n", ret);
+		goto out_unlock;
+	}
+
+	tz_cred_cache_prune();
+
+	/* Failure to cache the hash is not critical. */
+	entry = kmalloc(sizeof(*entry), GFP_KERNEL);
+	if (entry) {
+		entry->pid = get_pid(pid);
+		entry->dev = inode->i_sb->s_dev;
+		entry->ino = inode->i_ino;
+		memcpy(entry->hash, hash, SHA256_DIGEST_SIZE);
+		list_add(&entry->link, &cred_cache);
+	}
+
+out_unlock:
+	mutex_unlock(&cred_cache_mutex);
+	fput(exe_file);
+
+	return ret;
+}
+#else /* CONFIG_TZDEV_CRED_ELF_HASH */
 static int tz_crypto_path_sha256(uint8_t hash[SHA256_DIGEST_SIZE], char *path, size_t len)
 {
 	struct crypto_shash *tfm;
@@ -65,9 +197,8 @@ out_free_tfm:
 	return ret;
 }
 
-static int tz_format_cred_user(struct tz_cred *cred)
+static int tz_cred_get_hash(uint8_t hash[SHA256_DIGEST_SIZE])
 {
-	uint8_t hash[SHA256_DIGEST_SIZE];
 	char *buf;
 	char *path;
 	size_t len;
@@ -107,10 +238,24 @@ static int tz_format_cred_user(struct tz_cred *cred)
 	len = strlen(path);
 
 	ret = tz_crypto_path_sha256(hash, path, len);
-	if (ret) {
+	if (ret)
 		log_error(tzdev_cred, "Failed to calculate hash\n");
-		goto out_free_buf;
-	}
+
+out_free_buf:
+	kfree(buf);
+
+	return ret;
+}
+#endif /* CONFIG_TZDEV_CRED_ELF_HASH */
+
+static int tz_format_cred_user(struct tz_cred *cred)
+{
+	uint8_t hash[SHA256_DIGEST_SIZE];
+	int ret;
+
+	ret = tz_cred_get_hash(hash);
+	if (ret)
+		return ret;
 
 	memcpy(&cred->hash, hash, SHA256_DIGEST_SIZE);
 
@@ -118,10 +263,7 @@ static int tz_format_cred_user(struct tz_cred *cred)
 	cred->uid = __kuid_val(current_uid());
 	cred->gid = __kgid_val(current_gid());
 
-out_free_buf:
-	kfree(buf);
-
-	return ret;
+	return 0;
 }
 
 static int tz_format_cred_kernel(struct tz_cred *cred)

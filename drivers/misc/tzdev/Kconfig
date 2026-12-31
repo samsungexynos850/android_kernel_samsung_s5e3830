@@ -37,6 +37,15 @@ config TZDEV_IWI_PANIC
 	default 502 if ARCH_EXYNOS5
 	default 447 if ARCH_EXYNOS7
 
+config TZDEV_CRED_ELF_HASH
+	bool "Identify userspace clients by the hash of their ELF file"
+	depends on TZDEV
+	default n
+	help
+	  Send the SHA-256 of the contents of the client's executable to the
+	  secure kernel instead of the SHA-256 of its path. Older secure kernels,
+	  such as the one on the Galaxy A21s, only accept the former.
+
 config TZDEV_SWD_PANIC_IS_CRITICAL
 	bool "Panic NWd if secure world panics"
 	default n
