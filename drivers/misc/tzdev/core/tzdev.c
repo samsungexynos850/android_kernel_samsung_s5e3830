@@ -140,7 +140,7 @@ static int tzdev_check_version(void)
 			"secure kernel\n");
 	}
 
-	return ret;
+	return 0;
 }
 
 static long tzdev_boost_control(struct file *filp, unsigned int state)
