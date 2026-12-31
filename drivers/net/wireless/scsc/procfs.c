@@ -75,15 +75,20 @@ static int slsi_printf_mutex_stats(char *buf, const size_t bufsz, const char *pr
 
 static ssize_t slsi_procfs_mutex_stats_read(struct file *file,  char __user *user_buf, size_t count, loff_t *ppos)
 {
-	char              buf[76 + (200 * CONFIG_SCSC_WLAN_MAX_INTERFACES)];
+	char              *buf;
 	int               pos = 0;
 	int               i;
-	const size_t      bufsz = sizeof(buf);
+	const size_t      bufsz = 76 + (200 * CONFIG_SCSC_WLAN_MAX_INTERFACES);
 	struct slsi_dev   *sdev = (struct slsi_dev *)file->private_data;
 	struct net_device *dev;
 	struct netdev_vif *ndev_vif;
+	ssize_t           ret;
 
 	SLSI_UNUSED_PARAMETER(file);
+
+	buf = kmalloc(bufsz, GFP_KERNEL);
+	if (!buf)
+		return -ENOMEM;
 
 	pos += scnprintf(buf, bufsz, "sdev\n");
 	pos += scnprintf(buf + pos, bufsz - pos, "\tnetdev_add_remove_mutex ");
@@ -116,7 +121,10 @@ static ssize_t slsi_procfs_mutex_stats_read(struct file *file,  char __user *use
 			pos += scnprintf(buf + pos, bufsz - pos, "\tvif UNAVAILABLE\n");
 		}
 	}
-	return simple_read_from_buffer(user_buf, count, ppos, buf, pos);
+	ret = simple_read_from_buffer(user_buf, count, ppos, buf, pos);
+	kfree(buf);
+
+	return ret;
 }
 #endif
 
