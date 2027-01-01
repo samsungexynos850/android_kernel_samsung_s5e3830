@@ -280,6 +280,7 @@ config SND_SOC_ALL_CODECS
 	imply SND_SOC_WSA881X
 	imply SND_SOC_ZL38060
 	imply SND_SMARTPA_AW882XX
+	imply SND_SOC_SMA1303
 	help
 	  Normally ASoC codec drivers are only built if a machine driver which
 	  uses them is also built since they are only usable with a machine
@@ -1817,5 +1818,12 @@ config SND_SMARTPA_AW882XX
 config SND_AW_FEEDFORWARD
 	bool "Awinic aw882xx series Feedforward Algorithm in external DSP"
 	depends on SND_SMARTPA_AW882XX
+
+config SND_SOC_SMA1303
+	tristate "Silicon Mitus SMA1303 speaker amplifier"
+	depends on I2C
+	help
+	  This option enables support for the Silicon Mitus SMA1303
+	  smart power amplifier.
 
 endmenu
